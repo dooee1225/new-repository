@@ -122,7 +122,7 @@
 <body>
 <div id="stage">
   <div id="hud">
-    <div class="logo">🥪 좋은 샌드위치, 위대한 샌드위치</div>
+    <div class="logo"> 좋은 샌드위치, 위대한 샌드위치</div>
     <div class="chip" id="hudDay">Day 1</div>
     <div class="chip" id="hudCust">손님 0/0</div>
     <div class="sp"></div>
@@ -158,7 +158,7 @@
   </div>
 
   <div id="ovenModal">
-    <div class="t">🔥 초록 구간에서 꺼내세요!</div>
+    <div class="t"> 초록 구간에서 꺼내세요!</div>
     <div id="ovenBar"><div style="width:42%;background:#f3d896"></div><div style="width:22%;background:#4caf50"></div><div style="width:36%;background:#5b2a14"></div><div id="needle"></div></div>
     <button class="btn" id="ovenStop">꺼내기 (Space)</button>
   </div>
@@ -167,7 +167,7 @@
 
   <div class="overlay show" id="titleScreen">
     <div class="card">
-      <h1>🥪 좋은 샌드위치, 위대한 샌드위치</h1>
+      <h1> 좋은 샌드위치, 위대한 샌드위치</h1>
       <p>손님 주문을 듣고 샌드위치를 만들어 건네세요.<br>애매한 주문은 잘 해석해야 합니다.</p>
       <div class="rules">
         • 아래 재료통에서 <b>도마로 끌어다 놓거나 탭</b>해서 쌓아요<br>
@@ -257,7 +257,7 @@ const MEAT = new Set(['ham','turkey','chicken','bacon','meatball']);
 const FLAVORS = {
   spicy:{txt:['소스는 매콤한 걸로!','소스는 맵게 해주세요.'], set:['hotchili','chipotle']},
   sweet:{txt:['소스는 달달하게요.','단 소스로 주세요.'], set:['honeymustard','sweetonion','sweetchili']},
-  creamy:{txt:['소스는 고소~한 걸로요.','크리미한 소스로요.'], set:['mayo','ranch']},
+  creamy:{txt:['소스는 고소한 걸로요.','크리미한 소스로요.'], set:['mayo','ranch']},
 };
 const nm = id => ITEMS[id] ? ITEMS[id].name : BREAD[id].name;
 
