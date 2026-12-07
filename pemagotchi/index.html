@@ -182,7 +182,7 @@ h1{font-size:clamp(48px,8vw,72px)}
           <button class="sb" id="bC" style="left:68.33%;top:78.57%" aria-label="담뿌볼 하러 가기"></button>
           <span class="sl" style="left:31.67%">쓰담</span><span class="sl" style="left:50%">심호흡</span><span class="sl" style="left:68.33%">담뿌볼</span>
         </div>
-        <div class="devbar"><button class="btn" id="pv" type="button">1년 뒤 미리보기</button><button class="btn" id="rs" type="button">새 폐 입양</button></div>
+        <div class="devbar"><button class="btn" id="pv" type="button">10년 뒤 미리보기</button><button class="btn" id="rs" type="button">새 폐 입양</button></div>
         <p class="legend">쓰담은 기분을 올리고, 심호흡은 폐 색을 조금씩 되돌려요(하루 8번까지). 담뿌볼 3분은 담배 생각도 넘기고 폐도 닦아요.</p>
       </div>
       <div class="panel">
@@ -244,7 +244,7 @@ h1{font-size:clamp(48px,8vw,72px)}
   <div class="wrap">
     <div class="bhead">
       <h2>담뿌볼</h2>
-      <p>담배 생각은 보통 몇 분이면 가라앉아요. 그 3분을 담배를 누르고, 굴리고, 부숴서 채우세요. 시작하면 폐가 선반에서 뛰어내려 신나게 뛰어다니고, 부술 때마다 공중제비를 돌아요.</p>
+      <p>담배 생각은 보통 몇 분이면 가라앉아요. 그 3분을 담배를 누르고, 굴리고, 부숴서 채우세요. 담배를 부술 때마다 폐가 선반에서 뛰어내려 공중제비를 돌고 다시 제자리로 돌아가요.</p>
     </div>
     <div class="chips" id="br2" role="radiogroup" aria-label="부술 담배 종류"></div>
     <div class="arena">
@@ -289,7 +289,7 @@ const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.random()*a.length|0];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const KEY='pemagotchi.v1',TP=3,MP=4;
+const KEY='pemagotchi.v1',TP=2.4,MP=3;
 const BR=[
   {id:'ionia',name:'이오니아 핑크',pack:['#ff8fc0','#fff4f9'],filter:'#ff9ec7',fd:'#e0699a',band:'#f2c94c',paper:'#fffafc',slim:1},
   {id:'marl',name:'말보로',pack:['#e2231a','#ffffff'],filter:'#e0a057',fd:'#b8743a',band:'#d9b34f',paper:'#ffffff'},
@@ -301,9 +301,10 @@ const MG=[
   {v:1,ex:'에쎄 엣지 1mg, 레종 블랙, 메비우스 LSS 원'},
   {v:2,ex:'에쎄 체인지 더블'},
   {v:3,ex:'레종 블루, 메비우스 윈드블루'},
-  {v:5,ex:'에쎄 센스 5, 에쎄 체인지 카페'},
-  {v:6,ex:'말보로 골드, 던힐 6mg, 메비우스 스카이블루'},
-  {v:8,ex:'말보로 레드, 메비우스 오리지널, 카멜 필터'}];
+  {v:5,ex:'에쎄 센스 5, 에쎄 체인지 카페',k:1.3},
+  {v:6,ex:'말보로 골드, 던힐 6mg, 메비우스 스카이블루',k:1.5},
+  {v:8,ex:'말보로 레드, 메비우스 오리지널, 카멜 필터',k:2}];
+const tarPer=mg=>TP*((MG.find(x=>x.v===mg)||{}).k||1);
 const LOWMSG='순한 맛도 똑같이 시커메져요. 저타르 담배는 더 깊고 자주 빨게 돼서 덜 해롭지 않아요.';
 const HIMSG='고타르 담배는 한 개비마다 폐에 쌓이는 타르가 더 많아요. 타르 속 발암물질이 기관지 섬모를 망가뜨려 기침과 가래가 늘고, 폐암, 후두암, 만성폐쇄성폐질환(COPD) 위험이 커져요.';
 const IT=[
@@ -492,15 +493,15 @@ function brandChips(id,name){$(id).innerHTML=BR.map(b=>`<label class="chip"><inp
 function mgChips(){$('mg1').innerHTML=MG.map(m=>`<label class="chip"><input type="radio" name="mg" value="${m.v}"${m.v===S.mg?' checked':''}>${m.v}mg</label>`).join('');
   $('mg1').addEventListener('change',e=>{S.mg=parseFloat(e.target.value);save();mgNote()});mgNote()}
 function mgNote(){const m=MG.find(x=>x.v===S.mg)||MG[0],hi=m.v>=5,el=$('mgNote');el.className='mgnote'+(hi?' hi':'');
-  el.innerHTML=`<b>타르 ${m.v}mg ${hi?'고타르':'저타르'}</b><span class="ex">${m.ex} 등</span><span>${hi?HIMSG:LOWMSG}</span><span class="ex">제품 예시는 공개 자료 기준이라 바뀌었을 수 있어요. 정확한 숫자는 갑 옆면 표기를 보세요.</span>`}
+  el.innerHTML=`<b>타르 ${m.v}mg ${hi?'고타르, 폐가 '+m.k+'배 빨리 까매져요':'저타르'}</b><span class="ex">${m.ex} 등</span><span>${hi?HIMSG:LOWMSG}</span><span class="ex">제품 예시는 공개 자료 기준이라 바뀌었을 수 있어요. 정확한 숫자는 갑 옆면 표기를 보세요.</span>`}
 function syncBrands(){document.querySelectorAll('#br2 input').forEach(i=>i.checked=i.value===S.brand);const b=BR.find(x=>x.id===S.brand)||BR[0];cigs.forEach(o=>{if(!o.frag)setBrand(o,b)})}
 function leave(r){if(S.away)return;S.away={r,t:Date.now()};A.walk={t:0,dir:1};bub.classList.remove('on');save();renderPanel()}
 function comeBack(){S.away=null;S.tar=Math.min(S.tar,80);S.mood=Math.max(S.mood,55);A.walk={t:0,dir:-1};setTimeout(()=>say('...다시 잘해 줘',3000),3300)}
 function checkAway(){if(S.away)return;if(S.tar>=100)leave('tar');else if(S.mood<=0)leave('lonely')}
-function advance(h){if(h<=0||S.away)return;S.mood=clamp(S.mood-3*h);const since=S.lastSmoke?(Date.now()-S.lastSmoke)/36e5:1e9;if(since>6)S.tar=clamp(S.tar-.6*h);checkAway()}
+function advance(h){if(h<=0||S.away)return;S.mood=clamp(S.mood-2.4*h);const since=S.lastSmoke?(Date.now()-S.lastSmoke)/36e5:1e9;if(since>6)S.tar=clamp(S.tar-.6*h);checkAway()}
 let cnt=1;
 function setCnt(n){cnt=clamp(n,1,3);$('cnt').textContent=cnt+'개비';$('mn').disabled=cnt<=1;$('pl').disabled=cnt>=3}
-function smoke(n){S.tar=clamp(S.tar+TP*n);S.mood=clamp(S.mood-MP*n);S.lastSmoke=Date.now();S.log.unshift({id:Date.now(),t:Date.now(),mg:S.mg,n});if(S.log.length>300)S.log.length=300;
+function smoke(n){const add=tarPer(S.mg)*n,md=MP*n;S.tar=clamp(S.tar+add);S.mood=clamp(S.mood-md);S.lastSmoke=Date.now();S.log.unshift({id:Date.now(),t:Date.now(),mg:S.mg,n,tar:add,md});if(S.log.length>300)S.log.length=300;
   if(!S.away){A.cough=.9;puff(12);say(pick(['으악 연기!','왜 또...','콜록! 숨 막혀','나 방금 회색 됐어']));sfx('cough')}
   checkAway();save();renderPanel();renderCost()}
 function press(i){A.press[i]=.15}
@@ -510,7 +511,7 @@ function breathe(){audio();press(1);if(S.away||A.breath>0)return;A.breath=2.6;S.
   const amt=Math.max(0,Math.min(3,24-S.brUsed,S.tar));A.brFrom=S.tar;S.tar=clamp(S.tar-amt);S.brUsed+=amt;A.brTo=S.tar;
   say(amt>0?'흐읍... 후우 (깨끗함 +'+(Math.round(amt*10)/10)+')':S.tar>0?'후우... 오늘 심호흡 효과는 다 썼어':'흐읍... 후우',2600);sfx('breath');setTimeout(()=>sparks(8),1300);save();renderPanel()}
 function preview(){const wk=S.log.filter(e=>Date.now()-e.t<7*864e5).reduce((a,e)=>a+e.n,0)/7;A.preview=4.5;
-  if(wk>0){A.pvTar=96;A.pvMood=15;say('하루 '+(Math.round(wk*10)/10)+'개비면 1년 뒤 나는 이래...',4500)}else{A.pvTar=Math.max(0,S.tar-40);A.pvMood=95;say('안 피우면 1년 뒤에도 반짝!',4500)}}
+  if(wk>0){A.pvTar=Math.min(97,70+wk*6);A.pvMood=15;say('하루 '+(Math.round(wk*10)/10)+'개비씩 10년이면 나는 이래...',4500)}else{A.pvTar=S.tar*.3;A.pvMood=95;say('안 피우면 10년 뒤엔 이만큼 깨끗해져!',4500)}}
 function adopt(){const keep={cost:S.cost,sound:S.sound,brand:S.brand,item:S.item};S=Object.assign(fresh(),keep);A.walk=null;A.preview=0;dp=[];$('nm').value=S.name;save();renderPanel();say('안녕! 이름 지어 줘',3500)}
 function armed(btn,label,fn){let until=0;btn.addEventListener('click',()=>{if(Date.now()<until){until=0;btn.textContent=label;fn()}else{until=Date.now()+3000;btn.textContent='한 번 더 누르면 초기화';setTimeout(()=>{if(Date.now()>=until)btn.textContent=label},3100)}})}
 
@@ -572,32 +573,32 @@ const abg=document.createElement('canvas');abg.width=AW;abg.height=AH;
   c.fillStyle='#ffffff';c.fillRect(AW-60,48,56,5);c.fillRect(AW-56,46,48,2);c.fillStyle='#e9c6d4';c.fillRect(AW-60,53,56,1);
   c.fillStyle='#e7b9c9';c.fillRect(0,FL-2,AW,2);c.fillStyle='#7fdcc0';c.fillRect(0,FL,AW,AH-FL);c.fillStyle='#6cd0b2';for(let y=FL+2;y<AH;y+=4)c.fillRect(0,y,AW,2);c.fillStyle=OUT;c.fillRect(0,FL,AW,1)}
 let cigs=[],crumbs=[],ap=[],grab=null,shake=0;
-const RN={x:AW-32,y:48,vx:0,vy:0,shelf:true,air:false,sq:0,spin:0,sv:0,next:0,party:0};
+const HX=AW-32,HY=48,GR=520,TS=.8;
+const RN={x:HX,y:HY,vx:0,vy:0,mode:'home',air:false,hops:0,tx:HX,sq:0,spin:0,sv:0,wait:0};
 const lcv=document.createElement('canvas');lcv.width=60;lcv.height=52;const lx=lcv.getContext('2d');
 const ARM={up:[-.5,-1,8],out:[-1,-.3,6],down:[-.45,.8,5]},LCC=new Map();
 const lcol=t=>{t=t|0;let c=LCC.get(t);if(!c){c=lungCol(t);LCC.set(t,c)}return c};
-function superJump(){const R=RN;R.party=3;if(RM)return;if(R.shelf){R.shelf=false;R.vy=-240;R.vx=-90}else{R.vy=-rnd(225,250);R.vx=(Math.random()<.5?-1:1)*rnd(60,120)}R.sv=(Math.random()<.5?-1:1)*14;R.spin=Math.sign(R.sv)*.001;R.air=true}
-function stepRunner(now,dt){
-  const R=RN,party=G.on||R.party>0;R.party=Math.max(0,R.party-dt);if(RM)return;
-  const gy=R.shelf?48:FL;R.vy+=520*dt;R.x+=R.vx*dt;R.y+=R.vy*dt;
+function launch(R,vy,vx,spin){R.vy=vy;R.vx=vx;R.air=true;if(spin){R.sv=(vx<0?-1:1)*14;R.spin=Math.sign(R.sv)*.001}}
+function land(R,y){R.y=y;R.vy=0;R.vx=0;R.air=false;R.sq=.12;R.wait=.28;for(let i=0;i<5;i++)ap.push({k:'s',x:R.x+rnd(-16,16),y:y-1,vx:rnd(-24,24),vy:rnd(-12,-4),l:0,m:.45,c:'#ffffff'})}
+function celebrate(tx){const R=RN;if(RM)return;R.tx=clamp(tx,30,AW-30);
+  if(R.mode=='home'){R.mode='party';R.hops=1;launch(R,-200,clamp((R.tx-R.x)/1.05,-160,160),true)}
+  else{R.mode='party';R.hops=Math.min(R.hops+1,3);if(!R.air)launch(R,-rnd(190,220),clamp((R.tx-R.x)/.8,-120,120),true)}}
+function stepRunner(now,dt){const R=RN;if(RM){R.x=HX;R.y=HY;R.mode='home';R.air=false;return}dt*=TS;
   if(R.sv){R.spin+=R.sv*dt;if(Math.abs(R.spin)>=Math.PI*2){R.spin=0;R.sv=0}}
-  if(!R.shelf){if(R.x<24){R.x=24;R.vx=Math.abs(R.vx)}if(R.x>AW-24){R.x=AW-24;R.vx=-Math.abs(R.vx)}}
-  if(R.y>=gy){if(R.air){R.sq=.12;for(let i=0;i<5;i++)ap.push({k:'s',x:R.x+rnd(-16,16),y:gy-1,vx:rnd(-24,24),vy:rnd(-12,-4),l:0,m:.45,c:'#ffffff'})}
-    R.y=gy;R.vy=0;R.air=false;if(R.shelf)R.vx=0;
-    if(now>R.next){
-      if(party&&R.shelf){R.shelf=false;R.vy=-210;R.vx=-rnd(70,110)}
-      else if(party){const k=1+Math.min(G.combo,10)*.06;R.vy=-Math.min(250,rnd(150,220)*k);R.vx=(Math.random()<.25?-1:1)*Math.sign(R.vx||-1)*rnd(50,120)*k;R.next=now+rnd(0,140);
-        if(!abT&&Math.random()<.18)cheerSay(pick(['신난다!','와아아','폴짝!','더 부숴!','숨 쉬어진다!']))}
-      else{R.vy=-rnd(60,90);R.vx=R.shelf?0:rnd(-20,20);R.next=now+rnd(700,1400)}
-      R.air=true}}
-  R.sq=Math.max(0,R.sq-dt)}
+  R.sq=Math.max(0,R.sq-dt);
+  if(R.air){R.vy+=GR*dt;R.x=clamp(R.x+R.vx*dt,24,AW-24);const ny=R.y+R.vy*dt;
+    if(R.vy>0&&R.mode=='back'&&R.y<=HY&&ny>=HY&&Math.abs(R.x-HX)<28){land(R,HY);R.x=HX;R.mode='home'}
+    else if(ny>=FL)land(R,FL);else R.y=ny;return}
+  if(R.mode=='home'){R.x=HX;R.y=HY;return}
+  R.wait-=dt;if(R.wait>0)return;
+  if(R.hops>0){R.hops--;launch(R,-rnd(150,185),clamp((R.tx-R.x)/.7,-90,90)+rnd(-30,30),false);if(!abT&&Math.random()<.35)cheerSay(pick(['신난다!','와아아','폴짝!','숨 쉬어진다!']))}
+  else{R.mode='back';launch(R,-306,(HX-R.x)/.83,false)}}
 function drawRunner(now){
-  const R=RN,party=G.on||R.party>0,C=lcol(S.tar);
-  const f=R.sv?{e:'star',m:'happy',b:1}:party&&R.air?{e:'cough',m:'happy',b:1}:party||A.cheer>0?FACES[0]:FACES[stageOf(S.tar,S.mood)];
-  lx.clearRect(0,0,60,52);lx.drawImage(sprite(S.tar,f,0),5,6);
-  const run=!R.air&&party&&Math.floor(now/70)%2;
-  for(const[bx0,ph]of[[20,run?1:0],[39,run?0:1]]){const o=R.air?(bx0<30?-1:1):(party?(ph?1:-1):0);lx.fillStyle=C.line;lx.fillRect(bx0+o,45,2,2);lx.fillStyle='#e2463b';lx.fillRect(bx0+o-1,47,4,2);lx.fillStyle='#ffffff';lx.fillRect(bx0+o+(bx0<30?-1:2),47,1,1)}
-  const pose=party?(R.air||Math.floor(now/150)%2?'up':'out'):'down',[dx,dy,n]=ARM[pose];
+  const R=RN,C=lcol(S.tar),home=R.mode=='home'&&!R.air;
+  const f=R.sv?{e:'star',m:'happy',b:1}:R.air?{e:'cough',m:'happy',b:1}:!home||A.cheer>0?FACES[0]:FACES[stageOf(S.tar,S.mood)];
+  lx.clearRect(0,0,60,52);lx.drawImage(sprite(S.tar,f,home&&!RM&&Math.sin(now/1000*2*Math.PI/3.4)>.2?1:0),5,6);
+  for(const bx0 of[20,39]){const o=R.air?(bx0<30?-1:1):0;lx.fillStyle=C.line;lx.fillRect(bx0+o,45,2,2);lx.fillStyle='#e2463b';lx.fillRect(bx0+o-1,47,4,2);lx.fillStyle='#ffffff';lx.fillRect(bx0+o+(bx0<30?-1:2),47,1,1)}
+  const pose=R.air?'up':home?'down':'out',[dx,dy,n]=ARM[pose];
   for(const m of[0,1]){lx.fillStyle=C.line;for(let k=0;k<n;k++){const px=Math.round(9+dx*k),py=Math.round(31+dy*k);lx.fillRect(m?58-px:px,py,2,2)}
     const ex=Math.round(9+dx*n),ey=Math.round(31+dy*n),hx=m?58-ex:ex-1;lx.fillRect(hx,ey-1,3,3);lx.fillStyle=C.base;lx.fillRect(hx+1,ey,1,1)}
   const sx=R.sq>0?1.22:R.air?.94:1,sy=R.sq>0?.72:R.air?1.08:1;
@@ -646,7 +647,7 @@ function smash(o){
   popTxt(o.x,o.y-10,G.combo>1?'빠자작! x'+G.combo:'빠자작!');shake=RM?0:.25;sfx('smash');
   A.cheer=1.2;cheerSay(pick(['시원해!','더! 더!','폐 뻥 뚫려','좋아 좋아','빠자작 최고']));
   if(!S.away){S.mood=clamp(S.mood+1.5);S.tar=clamp(S.tar-.3)}
-  superJump();for(let k=0;k<4;k++)ap.push({k:'h',x:RN.x+rnd(-16,12),y:RN.y-44+rnd(-4,4),vx:rnd(-10,10),vy:rnd(-22,-12),l:0,m:1.2});
+  celebrate(o.x);for(let k=0;k<4;k++)ap.push({k:'h',x:RN.x+rnd(-16,12),y:RN.y-44+rnd(-4,4),vx:rnd(-10,10),vy:rnd(-22,-12),l:0,m:1.2});
   $('sN').textContent=G.n+'개비';$('cN').textContent=G.combo;
   setTimeout(()=>{const want=1+(G.combo>=4)+(G.combo>=8);let live=cigs.filter(c=>!c.frag).length;while(live<want){cigs.push(newCig());live++}},450)}
 function pt(e){const r=acv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*AW,y:(e.clientY-r.top)/r.height*AH}}
@@ -721,7 +722,7 @@ function start(data){
   $('mn').onclick=()=>setCnt(cnt-1);$('pl').onclick=()=>setCnt(cnt+1);
   $('logF').addEventListener('submit',e=>{e.preventDefault();audio();smoke(cnt);setCnt(1)});
   $('logs').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;const i=S.log.findIndex(x=>x.id==b.dataset.id);if(i<0)return;const[en]=S.log.splice(i,1);
-    S.tar=clamp(S.tar-TP*en.n);S.mood=clamp(S.mood+MP*en.n);S.lastSmoke=S.log[0]?S.log[0].t:0;save();renderPanel();renderCost();if(!S.away)say('휴, 없던 일로!')});
+    S.tar=clamp(S.tar-(en.tar??3*en.n));S.mood=clamp(S.mood+(en.md??4*en.n));S.lastSmoke=S.log[0]?S.log[0].t:0;save();renderPanel();renderCost();if(!S.away)say('휴, 없던 일로!')});
   $('bA').onclick=pet;$('bB').onclick=breathe;$('bC').onclick=()=>{press(2);$('ball').scrollIntoView({behavior:RM?'auto':'smooth'})};
   $('pv').onclick=()=>{audio();preview()};
   armed($('rs'),'새 폐 입양',adopt);armed($('rs2'),'새 폐 입양',adopt);
