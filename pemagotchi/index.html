@@ -135,7 +135,7 @@ h1{font-size:clamp(48px,8vw,72px)}
 #ballCv{width:100%;aspect-ratio:240/135;touch-action:none;cursor:grab}
 .pop{position:absolute;pointer-events:none;font:700 clamp(18px,3vw,24px)/1 Galmuri11,sans-serif;color:#ff3d6e;text-shadow:2px 2px 0 #2a1520;white-space:nowrap;animation:pop .8s steps(6) forwards}
 @keyframes pop{0%{opacity:1;transform:translate(-50%,-50%) scale(.6)}30%{opacity:1;transform:translate(-50%,-90%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-170%)}}
-.abub{position:absolute;right:2%;top:37%;background:#fff;color:#2a1520;border:2px solid #2a1520;padding:1px 7px;font-size:clamp(13px,2.4vw,15px);opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
+.abub{position:absolute;left:86%;top:4%;transform:translate(-50%,-100%);z-index:1;background:#fff;color:#2a1520;border:2px solid #2a1520;padding:1px 7px;font-size:clamp(13px,2.4vw,15px);opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
 .abub.on{opacity:1}
 .done{position:absolute;inset:0;display:grid;place-items:center;background:rgba(13,46,37,.55);padding:12px}
 .done[hidden]{display:none}
@@ -177,7 +177,7 @@ h1{font-size:clamp(48px,8vw,72px)}
           <span class="sl" style="left:31.67%">쓰담</span><span class="sl" style="left:50%">심호흡</span><span class="sl" style="left:68.33%">담뿌볼</span>
         </div>
         <div class="devbar"><button class="btn" id="pv" type="button">1년 뒤 미리보기</button><button class="btn" id="rs" type="button">새 폐 입양</button></div>
-        <p class="legend">쓰담은 기분을 올리고, 심호흡은 숨을 골라 줘요. 담뿌볼 3분은 담배 생각도 넘기고 폐도 닦아요.</p>
+        <p class="legend">쓰담은 기분을 올리고, 심호흡은 폐 색을 조금씩 되돌려요(하루 8번까지). 담뿌볼 3분은 담배 생각도 넘기고 폐도 닦아요.</p>
       </div>
       <div class="panel">
         <div class="away" id="away" hidden>
@@ -238,7 +238,7 @@ h1{font-size:clamp(48px,8vw,72px)}
   <div class="wrap">
     <div class="bhead">
       <h2>담뿌볼</h2>
-      <p>담배 생각은 보통 몇 분이면 가라앉아요. 그 3분을 담배를 누르고, 굴리고, 부숴서 채우세요. 부술 때마다 폐가 좋아해요.</p>
+      <p>담배 생각은 보통 몇 분이면 가라앉아요. 그 3분을 담배를 누르고, 굴리고, 부숴서 채우세요. 시작하면 폐가 선반에서 뛰어내려 신나게 뛰어다니고, 부술 때마다 공중제비를 돌아요.</p>
     </div>
     <div class="chips" id="br2" role="radiogroup" aria-label="부술 담배 종류"></div>
     <div class="arena">
@@ -320,7 +320,7 @@ const ST=[
   {base:'#b28e99',shade:'#8f6d79',light:'#d8bfc7',line:'#3c2630',spot:'#5a4650',tr:'#dccbd0',trD:'#bba6ad'},
   {base:'#3d3337',shade:'#282124',light:'#5e5357',line:'#0f0b0d',spot:'#141012',tr:'#71666a',trD:'#574e52'}];
 function lungCol(tar){const t=tar/100,[a,b,u]=t<.5?[ST[0],ST[1],t*2]:[ST[1],ST[2],(t-.5)*2],o={};for(const k in a)o[k]=mix(a[k],b[k],u);return o}
-const EYES={normal:[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],happy:[[-1,2],[0,1],[1,1],[2,2]],meh:[[-1,1],[0,1],[1,1],[2,1],[0,2],[1,2]],dead:[[-1,0],[2,0],[0,1],[1,1],[-1,2],[2,2]],blink:[[-1,2],[0,2],[1,2],[2,2]],coughL:[[0,0],[1,1],[0,2]],coughR:[[1,0],[0,1],[1,2]]};
+const EYES={normal:[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],happy:[[-1,2],[0,1],[1,1],[2,2]],meh:[[-1,1],[0,1],[1,1],[2,1],[0,2],[1,2]],dead:[[-1,0],[2,0],[0,1],[1,1],[-1,2],[2,2]],blink:[[-1,2],[0,2],[1,2],[2,2]],coughL:[[0,0],[1,1],[0,2]],coughR:[[1,0],[0,1],[1,2]],starL:[[1,0],[0,1],[1,1],[2,1],[1,2]],starR:[[0,0],[-1,1],[0,1],[1,1],[0,2]]};
 const MOUTH={happy:{d:[[-1,0],[2,0],[0,1],[1,1]],r:[[0,0],[1,0]]},normal:{d:[[-1,0],[0,1],[1,1],[2,0]]},meh:{d:[[-1,1],[0,1],[1,1],[2,1]]},rot:{d:[[-2,1],[-1,0],[0,1],[1,0],[2,1],[3,0]]},dead:{d:[[-1,0],[0,0],[1,0],[2,0]],r:[[1,1],[2,1],[1,2]]},cough:{d:[[0,-1],[1,-1],[-1,0],[2,0],[-1,1],[2,1],[0,2],[1,2]],r:[[0,0],[1,0],[0,1],[1,1]]},small:{d:[[0,1],[1,1]]}};
 const FACES=[{e:'happy',m:'happy',b:1},{e:'normal',m:'normal',b:1},{e:'meh',m:'meh'},{e:'meh',m:'rot',bags:1,sweat:1},{e:'dead',m:'dead',bags:1}];
 const STAT=['분홍빛 반짝반짝. 숨 쉴 맛 나요.','아직 괜찮아요. 살짝 칙칙해졌어요.','회색빛이 돌아요. 목이 칼칼하대요.','시커멓게 변하는 중. 기침이 잦아졌어요.','거의 숯덩이예요. 가방을 싸고 있어요.'];
@@ -338,8 +338,8 @@ function makeLung(tar,f,inf){
   const P=(x,y,c)=>{if(x>=0&&y>=0&&x<LW&&y<LH)o[y*LW+x]=c};
   for(let k=0;k<5;k++){P(22-k,15+k,C.tr);P(21-k,15+k,C.tr);P(27+k,15+k,C.tr);P(28+k,15+k,C.tr)}
   const F=T>.62?'#f6ecef':'#2a1520',RD=T>.62?'#ff7b8f':'#e5405e';
-  (f.e=='cough'?EYES.coughL:EYES[f.e]).forEach(([a,b])=>P(18+a,26+b,F));
-  (f.e=='cough'?EYES.coughR:EYES[f.e]).forEach(([a,b])=>P(30+a,26+b,F));
+  (EYES[f.e+'L']||EYES[f.e]).forEach(([a,b])=>P(18+a,26+b,F));
+  (EYES[f.e+'R']||EYES[f.e]).forEach(([a,b])=>P(30+a,26+b,F));
   if(f.e=='normal'&&T<=.62){P(19,26,'#ffffff');P(31,26,'#ffffff')}
   const M=MOUTH[f.m];M.d.forEach(([a,b])=>P(24+a,31+b,F));(M.r||[]).forEach(([a,b])=>P(24+a,31+b,RD));
   if(f.b&&T<.5){const bc=mix('#ff4f86',C.base,T*1.4);[[14,30],[15,30],[34,30],[35,30]].forEach(([x,y])=>P(x,y,bc))}
@@ -348,6 +348,14 @@ function makeLung(tar,f,inf){
   const cv=document.createElement('canvas');cv.width=LW;cv.height=LH;const cx=cv.getContext('2d'),im=cx.createImageData(LW,LH);
   o.forEach((c,i)=>{if(!c)return;const[r,gg,b]=rgb(c);im.data[i*4]=r;im.data[i*4+1]=gg;im.data[i*4+2]=b;im.data[i*4+3]=255});
   cx.putImageData(im,0,0);return cv}
+const HAND=(()=>{const W=14,H=13,g=Array(W*H).fill(null),P=(x,y,c)=>{if(x>=0&&y>=0&&x<W&&y<H)g[y*W+x]=c},SK='#ffd9b8',SD='#e9a888',lens=[3,4,4,3];
+  for(let y=0;y<3;y++)for(let x=4;x<=11;x++)P(x,y,y==2?'#5aa5e6':'#7cc4ff');
+  for(let y=3;y<=7;y++)for(let x=2;x<=12;x++)P(x,y,SK);
+  for(let y=4;y<=7;y++){P(0,y,SK);P(1,y,SK)}
+  for(let i=0;i<4;i++){const fx=2+i*3;for(let y=8;y<8+lens[i];y++){P(fx,y,SK);P(fx+1,y,SK)}if(i<3)for(let y=8;y<8+Math.min(lens[i],lens[i+1]);y++)P(fx+2,y,SD)}
+  for(let x=3;x<=11;x++)P(x,4,'#ffeedd');
+  const o=g.slice();for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(g[i]&&(!x||!y||x==W-1||y==H-1||!g[i-1]||!g[i+1]||!g[i-W]||!g[i+W]))o[i]='#5a2e1e'}
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');o.forEach((col,i)=>{if(col){c.fillStyle=col;c.fillRect(i%W,i/W|0,1,1)}});return cv})();
 const SC=new Map();
 function sprite(tar,f,inf){const k=(tar|0)+f.e+f.m+(f.b?1:0)+(f.bags?1:0)+(f.sweat?1:0)+inf;let c=SC.get(k);if(!c){if(SC.size>240)SC.clear();c=makeLung(tar|0,f,inf);SC.set(k,c)}return c}
 function envelope(c,x,y){c.fillStyle='#2a1520';c.fillRect(x,y,12,9);c.fillStyle='#ffffff';c.fillRect(x+1,y+1,10,7);c.fillStyle='#2a1520';for(let k=0;k<5;k++){c.fillRect(x+1+k,y+1+k,1,1);c.fillRect(x+10-k,y+1+k,1,1)}c.fillStyle='#e5405e';c.fillRect(x+5,y+5,2,2)}
@@ -377,7 +385,7 @@ function mkShell(){
   BX.forEach(bx=>btnPx(x,bx,110,0));
   return c}
 const SH=mkShell();
-const A={cough:0,pet:0,breath:0,walk:null,preview:0,pvTar:0,pvMood:90,blink:0,press:[0,0,0],cheer:0};
+const A={brFrom:0,brTo:0,cough:0,pet:0,breath:0,walk:null,preview:0,pvTar:0,pvMood:90,blink:0,press:[0,0,0],cheer:0};
 let dp=[];
 function puff(n,x=LX+25,y=LY+2){for(let i=0;i<n;i++)dp.push({k:'s',x:x+rnd(-2,2),y:y+rnd(-1,1),vx:rnd(-5,10),vy:rnd(-16,-6),l:0,m:rnd(1.2,2.2),c:pick(['#8e8589','#a59ca0','#6f676b'])})}
 function hearts(n){for(let i=0;i<n;i++)dp.push({k:'h',x:LX+rnd(6,38),y:LY+rnd(6,16),vx:rnd(-4,4),vy:rnd(-14,-9),l:0,m:1.3})}
@@ -396,7 +404,7 @@ function curFace(stage){
 function drawDev(t,dt){
   dc.clearRect(0,0,120,140);dc.drawImage(SH,0,0);
   A.press.forEach((p,i)=>{if(p>0)btnPx(dc,BX[i],110,1)});
-  const pv=A.preview>0,tar=pv?A.pvTar:S.tar,mood=pv?A.pvMood:S.mood,stage=stageOf(tar,mood),hz=tar/100*.7;
+  const pv=A.preview>0,tar=pv?A.pvTar:A.breath>0?(A.breath>1.3?A.brFrom:A.brTo+(A.brFrom-A.brTo)*(A.breath/1.3)):S.tar,mood=pv?A.pvMood:S.mood,stage=stageOf(tar,mood),hz=tar/100*.7;
   dc.save();dc.beginPath();dc.rect(X0,Y0,LCW,LCH);dc.clip();
   dc.fillStyle=mix('#dcefcf','#b3a9ad',hz);dc.fillRect(X0,Y0,LCW,LCH);
   dc.fillStyle='rgba(20,40,20,.06)';for(let y=Y0+1;y<Y0+LCH;y+=3)for(let x=X0+1;x<X0+LCW;x+=3)dc.fillRect(x,y,1,1);
@@ -412,6 +420,7 @@ function drawDev(t,dt){
       if(A.cough>0&&!RM)ox=Math.floor(t*30)%2?1:-1;
       if(A.pet>0&&!RM)oy=-Math.round(Math.abs(Math.sin(t*14))*2)}
     dc.drawImage(sprite(tar,f,inf),LX+ox,LY+oy);
+    if(A.pet>0&&!A.walk){const ph=(1.6-A.pet)*9;dc.drawImage(HAND,LX+10+Math.round(Math.sin(ph)*6),LY+(Math.cos(ph)>0?1:2))}
     if(A.walk){const bx=LX+ox,by=LY+oy;dc.fillStyle='#7a4b2a';for(let k=0;k<7;k++)dc.fillRect(bx+43+k,by+22-2*k,1,2);
       for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const d=Math.hypot(x,y);if(d<=4.2){dc.fillStyle=d>3.3?'#2a1520':(hash(x+9,y+9)<.2?'#ffffff':'#e2463b');dc.fillRect(bx+50+x,by+7+y,1,1)}}}
     if(stage==4&&!A.walk){for(let i=0;i<2;i++){const fx=LX+25+Math.cos(t*3+i*3)*21,fy=LY+9+Math.sin(t*5+i*2)*6;dc.fillStyle='#141012';dc.fillRect(fx|0,fy|0,2,1);dc.fillStyle=Math.floor(t*20)%2?'#ffffff':'#c9c2c4';dc.fillRect((fx|0)+(i?1:0),(fy|0)-1,1,1)}}
@@ -475,8 +484,11 @@ function smoke(n){S.tar=clamp(S.tar+TP*n);S.mood=clamp(S.mood-MP*n);S.lastSmoke=
   if(!S.away){A.cough=.9;puff(12);say(pick(['으악 연기!','왜 또...','콜록! 숨 막혀','나 방금 회색 됐어']));sfx('cough')}
   checkAway();save();renderPanel();renderCost()}
 function press(i){A.press[i]=.15}
-function pet(){audio();press(0);if(S.away){say('...아무도 없다',1500);return}S.mood=clamp(S.mood+6);A.pet=1.2;hearts(3);say(pick(['헤헤','간지러워!','더 해 줘','좋아~']));sfx('pet');save();renderPanel()}
-function breathe(){audio();press(1);if(S.away||A.breath>0)return;A.breath=2.6;S.mood=clamp(S.mood+4);nextCough=performance.now()+20000;say('흐읍... 후우',2600);sfx('breath');setTimeout(()=>sparks(8),1300);save();renderPanel()}
+function pet(){audio();press(0);if(S.away){say('...아무도 없다',1500);return}S.mood=clamp(S.mood+6);A.pet=1.6;hearts(3);say(pick(['헤헤','간지러워!','더 해 줘','좋아~']));sfx('pet');save();renderPanel()}
+function breathe(){audio();press(1);if(S.away||A.breath>0)return;A.breath=2.6;S.mood=clamp(S.mood+4);nextCough=performance.now()+20000;
+  const dk=new Date().toDateString();if(S.brDay!==dk){S.brDay=dk;S.brUsed=0}
+  const amt=Math.max(0,Math.min(3,24-S.brUsed,S.tar));A.brFrom=S.tar;S.tar=clamp(S.tar-amt);S.brUsed+=amt;A.brTo=S.tar;
+  say(amt>0?'흐읍... 후우 (깨끗함 +'+(Math.round(amt*10)/10)+')':S.tar>0?'후우... 오늘 심호흡 효과는 다 썼어':'흐읍... 후우',2600);sfx('breath');setTimeout(()=>sparks(8),1300);save();renderPanel()}
 function preview(){const wk=S.log.filter(e=>Date.now()-e.t<7*864e5).reduce((a,e)=>a+e.n,0)/7;A.preview=4.5;
   if(wk>0){A.pvTar=96;A.pvMood=15;say('하루 '+(Math.round(wk*10)/10)+'개비면 1년 뒤 나는 이래...',4500)}else{A.pvTar=Math.max(0,S.tar-40);A.pvMood=95;say('안 피우면 1년 뒤에도 반짝!',4500)}}
 function adopt(){const keep={cost:S.cost,sound:S.sound,brand:S.brand,item:S.item};S=Object.assign(fresh(),keep);A.walk=null;A.preview=0;dp=[];$('nm').value=S.name;save();renderPanel();say('안녕! 이름 지어 줘',3500)}
@@ -533,13 +545,43 @@ function renderCost(){const r=costCalc(),[ph,je,ch]=[IT[0],IT[1],IT[2]].map(i=>r
 function readCost(){const v=(id,max)=>{const n=parseFloat($(id).value);return isFinite(n)?clamp(n,0,max):0};S.cost={d:v('cD',100),y:v('cY',80),m:v('cM',11),p:v('cP',100000)};save();renderCost()}
 
 /* ---------- 담뿌볼 ---------- */
-const acv=$('ballCv'),ac=acv.getContext('2d'),AW=240,AH=135,FL=AH-12,OUT='#2a1520';
+const acv=$('ballCv'),ac=acv.getContext('2d');ac.imageSmoothingEnabled=false;const AW=240,AH=135,FL=AH-12,OUT='#2a1520';
 const abg=document.createElement('canvas');abg.width=AW;abg.height=AH;
 {const c=abg.getContext('2d');c.fillStyle='#fde6ee';c.fillRect(0,0,AW,AH);c.fillStyle='#f6cfdc';for(let y=4;y<FL;y+=12)for(let x=(y/12%2)*6+3;x<AW;x+=12){c.fillRect(x,y,1,3);c.fillRect(x-1,y+1,3,1)}
   c.fillStyle=OUT;c.fillRect(12,10,46,32);c.fillStyle='#bfe9ff';c.fillRect(14,12,42,28);c.fillStyle='#e3f6ff';c.fillRect(14,12,42,6);c.fillStyle='#ffffff';c.fillRect(20,22,12,4);c.fillRect(23,20,7,2);c.fillRect(40,28,10,3);c.fillStyle=OUT;c.fillRect(34,12,2,28);c.fillRect(14,25,42,2);
   c.fillStyle='#ffffff';c.fillRect(AW-60,48,56,5);c.fillRect(AW-56,46,48,2);c.fillStyle='#e9c6d4';c.fillRect(AW-60,53,56,1);
   c.fillStyle='#e7b9c9';c.fillRect(0,FL-2,AW,2);c.fillStyle='#7fdcc0';c.fillRect(0,FL,AW,AH-FL);c.fillStyle='#6cd0b2';for(let y=FL+2;y<AH;y+=4)c.fillRect(0,y,AW,2);c.fillStyle=OUT;c.fillRect(0,FL,AW,1)}
 let cigs=[],crumbs=[],ap=[],grab=null,shake=0;
+const RN={x:AW-32,y:48,vx:0,vy:0,shelf:true,air:false,sq:0,spin:0,sv:0,next:0,party:0};
+const lcv=document.createElement('canvas');lcv.width=60;lcv.height=52;const lx=lcv.getContext('2d');
+const ARM={up:[-.5,-1,8],out:[-1,-.3,6],down:[-.45,.8,5]},LCC=new Map();
+const lcol=t=>{t=t|0;let c=LCC.get(t);if(!c){c=lungCol(t);LCC.set(t,c)}return c};
+function superJump(){const R=RN;R.party=3;if(RM)return;if(R.shelf){R.shelf=false;R.vy=-240;R.vx=-90}else{R.vy=-rnd(225,250);R.vx=(Math.random()<.5?-1:1)*rnd(60,120)}R.sv=(Math.random()<.5?-1:1)*14;R.spin=Math.sign(R.sv)*.001;R.air=true}
+function stepRunner(now,dt){
+  const R=RN,party=G.on||R.party>0;R.party=Math.max(0,R.party-dt);if(RM)return;
+  const gy=R.shelf?48:FL;R.vy+=520*dt;R.x+=R.vx*dt;R.y+=R.vy*dt;
+  if(R.sv){R.spin+=R.sv*dt;if(Math.abs(R.spin)>=Math.PI*2){R.spin=0;R.sv=0}}
+  if(!R.shelf){if(R.x<24){R.x=24;R.vx=Math.abs(R.vx)}if(R.x>AW-24){R.x=AW-24;R.vx=-Math.abs(R.vx)}}
+  if(R.y>=gy){if(R.air){R.sq=.12;for(let i=0;i<5;i++)ap.push({k:'s',x:R.x+rnd(-16,16),y:gy-1,vx:rnd(-24,24),vy:rnd(-12,-4),l:0,m:.45,c:'#ffffff'})}
+    R.y=gy;R.vy=0;R.air=false;if(R.shelf)R.vx=0;
+    if(now>R.next){
+      if(party&&R.shelf){R.shelf=false;R.vy=-210;R.vx=-rnd(70,110)}
+      else if(party){const k=1+Math.min(G.combo,10)*.06;R.vy=-Math.min(250,rnd(150,220)*k);R.vx=(Math.random()<.25?-1:1)*Math.sign(R.vx||-1)*rnd(50,120)*k;R.next=now+rnd(0,140);
+        if(!abT&&Math.random()<.18)cheerSay(pick(['신난다!','와아아','폴짝!','더 부숴!','숨 쉬어진다!']))}
+      else{R.vy=-rnd(60,90);R.vx=R.shelf?0:rnd(-20,20);R.next=now+rnd(700,1400)}
+      R.air=true}}
+  R.sq=Math.max(0,R.sq-dt)}
+function drawRunner(now){
+  const R=RN,party=G.on||R.party>0,C=lcol(S.tar);
+  const f=R.sv?{e:'star',m:'happy',b:1}:party&&R.air?{e:'cough',m:'happy',b:1}:party||A.cheer>0?FACES[0]:FACES[stageOf(S.tar,S.mood)];
+  lx.clearRect(0,0,60,52);lx.drawImage(sprite(S.tar,f,0),5,6);
+  const run=!R.air&&party&&Math.floor(now/70)%2;
+  for(const[bx0,ph]of[[20,run?1:0],[39,run?0:1]]){const o=R.air?(bx0<30?-1:1):(party?(ph?1:-1):0);lx.fillStyle=C.line;lx.fillRect(bx0+o,45,2,2);lx.fillStyle='#e2463b';lx.fillRect(bx0+o-1,47,4,2);lx.fillStyle='#ffffff';lx.fillRect(bx0+o+(bx0<30?-1:2),47,1,1)}
+  const pose=party?(R.air||Math.floor(now/150)%2?'up':'out'):'down',[dx,dy,n]=ARM[pose];
+  for(const m of[0,1]){lx.fillStyle=C.line;for(let k=0;k<n;k++){const px=Math.round(9+dx*k),py=Math.round(31+dy*k);lx.fillRect(m?58-px:px,py,2,2)}
+    const ex=Math.round(9+dx*n),ey=Math.round(31+dy*n),hx=m?58-ex:ex-1;lx.fillRect(hx,ey-1,3,3);lx.fillStyle=C.base;lx.fillRect(hx+1,ey,1,1)}
+  const sx=R.sq>0?1.22:R.air?.94:1,sy=R.sq>0?.72:R.air?1.08:1;
+  ac.save();ac.translate(Math.round(R.x),Math.round(R.y));if(R.spin){ac.translate(0,-22);ac.rotate(R.spin);ac.translate(0,22)}ac.scale(sx,sy);ac.drawImage(lcv,-30,-49);ac.restore()}
 const G={on:false,end:0,dur:180,n:0,combo:0,last:0};
 function setBrand(o,b){o.b=b;o.full=b.slim?62:56;o.len=o.full;o.r=b.slim?4:5}
 function newCig(x,y){const o={x:x??rnd(50,170),y:y??-12,vx:rnd(-40,40),vy:0,a:rnd(-.6,.6),va:rnd(-3,3),off:0,hp:4,sq:0,cr:[],roll:0,held:false,frag:false,life:0,brk:0};setBrand(o,BR.find(b=>b.id===S.brand)||BR[0]);return o}
@@ -584,7 +626,7 @@ function smash(o){
   popTxt(o.x,o.y-10,G.combo>1?'빠자작! x'+G.combo:'빠자작!');shake=RM?0:.25;sfx('smash');
   A.cheer=1.2;cheerSay(pick(['시원해!','더! 더!','폐 뻥 뚫려','좋아 좋아','빠자작 최고']));
   if(!S.away){S.mood=clamp(S.mood+1.5);S.tar=clamp(S.tar-.3)}
-  for(let k=0;k<3;k++)ap.push({k:'h',x:AW-36+rnd(-14,10),y:22+rnd(-4,4),vx:rnd(-6,6),vy:rnd(-16,-10),l:0,m:1.2});
+  superJump();for(let k=0;k<4;k++)ap.push({k:'h',x:RN.x+rnd(-16,12),y:RN.y-44+rnd(-4,4),vx:rnd(-10,10),vy:rnd(-22,-12),l:0,m:1.2});
   $('sN').textContent=G.n+'개비';$('cN').textContent=G.combo;
   setTimeout(()=>{const want=1+(G.combo>=4)+(G.combo>=8);let live=cigs.filter(c=>!c.frag).length;while(live<want){cigs.push(newCig());live++}},450)}
 function pt(e){const r=acv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*AW,y:(e.clientY-r.top)/r.height*AH}}
@@ -613,11 +655,12 @@ function drawBall(now,dt){
   if(!cigs.some(o=>!o.frag)&&!G.spawnWait){G.spawnWait=1;setTimeout(()=>{G.spawnWait=0;if(!cigs.some(o=>!o.frag))cigs.push(newCig())},500)}
   const sx=shake>0?(Math.random()<.5?-1:1)*2:0,sy=shake>0?(Math.random()<.5?-1:1):0;shake=Math.max(0,shake-dt);
   ac.setTransform(1,0,0,1,sx,sy);ac.drawImage(abg,0,0);
-  if(S.away&&!A.walk){envelope(ac,AW-38,36)}else{const f=A.cheer>0?FACES[0]:G.on?FACES[1]:FACES[stageOf(S.tar,S.mood)];ac.drawImage(sprite(S.tar,f,A.cheer>0&&Math.floor(now/120)%2?1:0),AW-57,8)}
+  if(S.away&&!A.walk){envelope(ac,AW-38,36)}else{stepRunner(now,dt);drawRunner(now)}
   for(const o of cigs)drawCig(o);
   for(let i=crumbs.length-1;i>=0;i--){const c=crumbs[i];c.l+=dt;if(c.l>=c.m){crumbs.splice(i,1);continue}c.vy+=300*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;if(c.y>FL+4){c.y=FL+4;c.vy*=-.3;c.vx*=.6}if(c.x<0||c.x>AW)c.vx*=-1;ac.globalAlpha=clamp((c.m-c.l)/.8,0,1);ac.fillStyle=c.c;ac.fillRect(c.x|0,c.y|0,1,1)}
   ac.globalAlpha=1;drawParts(ac,ap,dt);ac.setTransform(1,0,0,1,0,0);
   if(abT&&now>abT){abub.classList.remove('on');abT=0}
+  if(abT){abub.style.left=clamp(RN.x/AW*100,12,88)+'%';abub.style.top=Math.max(4,(RN.y-46)/AH*100)+'%'}
   const left=G.on?Math.max(0,(G.end-now)/1000):G.dur;
   const tot=Math.ceil(left),ts=Math.floor(tot/60)+':'+String(tot%60).padStart(2,'0'),pc=Math.round(left/G.dur*100);
   if(ts!==G.ts){G.ts=ts;$('tLeft').textContent=ts}
