@@ -85,6 +85,7 @@ h1{font-size:clamp(48px,8vw,72px)}
 .mgnote .ex{color:var(--soft)}
 .mgnote.hi{border-color:#d92b2b;box-shadow:3px 3px 0 #d92b2b}
 .mgnote.hi b{color:light-dark(#b81f1f,#ff8a8a)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .step button:disabled{opacity:.35;cursor:default}
 .logs{list-style:none;margin:0;padding:0;display:grid}
 .logs li{display:grid;grid-template-columns:7.6em minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0;border-bottom:2px dashed var(--off)}
@@ -200,7 +201,7 @@ h1{font-size:clamp(48px,8vw,72px)}
           <div class="chips" id="mg1" role="radiogroup" aria-label="피운 담배의 타르 함량"></div>
           <div class="logrow">
             <div class="step"><button type="button" id="mn" aria-label="한 개비 빼기">-</button><output id="cnt">1개비</output><button type="button" id="pl" aria-label="한 개비 더하기">+</button></div>
-            <button class="btn hot" type="submit">피웠어요, 기록</button>
+            <button class="btn hot" id="logBtn" type="submit">피웠어요, 기록</button>
           </div>
           <div class="mgnote" id="mgNote" aria-live="polite"></div>
           <ul class="logs" id="logs"></ul>
@@ -481,8 +482,10 @@ function renderLive(){
   $('fLast').textContent=rel(S.lastSmoke);$('fToday').textContent=tc+'개비';$('fAll').textContent=all.toLocaleString('ko-KR')+'개비';
   const days=Math.floor((t0-new Date(S.born).setHours(0,0,0,0))/864e5)+1;$('age').textContent='D+'+days;
 }
+function logCd(){const left=Math.min(20,Math.ceil((20000-(Date.now()-(S.logAt||0)))/1000)),b=$('logBtn');
+  if(left>0){b.disabled=true;b.textContent='다음 기록까지 '+left+'초'}else if(b.disabled){b.disabled=false;b.textContent='피웠어요, 기록'}}
 function renderPanel(){
-  renderLive();const away=!!S.away;
+  renderLive();logCd();const away=!!S.away;
   $('away').hidden=!away;
   if(away)$('letter').textContent=nm()+'의 편지: '+(S.away.r=='tar'?'숨이 막혀서 더는 못 있겠어. 공기 좋은 데 가서 살래. 찾지 마.':'나한테 관심도 없잖아. 친구네 가 있을게. 찾지 마.');
   const L=S.log.slice(0,5);
@@ -493,7 +496,7 @@ function brandChips(id,name){$(id).innerHTML=BR.map(b=>`<label class="chip"><inp
 function mgChips(){$('mg1').innerHTML=MG.map(m=>`<label class="chip"><input type="radio" name="mg" value="${m.v}"${m.v===S.mg?' checked':''}>${m.v}mg</label>`).join('');
   $('mg1').addEventListener('change',e=>{S.mg=parseFloat(e.target.value);save();mgNote()});mgNote()}
 function mgNote(){const m=MG.find(x=>x.v===S.mg)||MG[0],hi=m.v>=5,el=$('mgNote');el.className='mgnote'+(hi?' hi':'');
-  el.innerHTML=`<b>타르 ${m.v}mg ${hi?'고타르, 폐가 '+m.k+'배 빨리 까매져요':'저타르'}</b><span class="ex">${m.ex} 등</span><span>${hi?HIMSG:LOWMSG}</span><span class="ex">제품 예시는 공개 자료 기준이라 바뀌었을 수 있어요. 정확한 숫자는 갑 옆면 표기를 보세요.</span>`}
+  el.innerHTML=`<b>타르 ${m.v}mg ${hi?'고타르, 폐가 '+m.k+'배 빨리 까매져요':'저타르'}</b><span class="ex">${m.ex} 등</span><span>${hi?HIMSG:LOWMSG}</span>`}
 function syncBrands(){document.querySelectorAll('#br2 input').forEach(i=>i.checked=i.value===S.brand);const b=BR.find(x=>x.id===S.brand)||BR[0];cigs.forEach(o=>{if(!o.frag)setBrand(o,b)})}
 function leave(r){if(S.away)return;S.away={r,t:Date.now()};A.walk={t:0,dir:1};bub.classList.remove('on');save();renderPanel()}
 function comeBack(){S.away=null;S.tar=Math.min(S.tar,80);S.mood=Math.max(S.mood,55);A.walk={t:0,dir:-1};setTimeout(()=>say('...다시 잘해 줘',3000),3300)}
@@ -501,7 +504,7 @@ function checkAway(){if(S.away)return;if(S.tar>=100)leave('tar');else if(S.mood<
 function advance(h){if(h<=0||S.away)return;S.mood=clamp(S.mood-2.4*h);const since=S.lastSmoke?(Date.now()-S.lastSmoke)/36e5:1e9;if(since>6)S.tar=clamp(S.tar-.6*h);checkAway()}
 let cnt=1;
 function setCnt(n){cnt=clamp(n,1,3);$('cnt').textContent=cnt+'개비';$('mn').disabled=cnt<=1;$('pl').disabled=cnt>=3}
-function smoke(n){const add=tarPer(S.mg)*n,md=MP*n;S.tar=clamp(S.tar+add);S.mood=clamp(S.mood-md);S.lastSmoke=Date.now();S.log.unshift({id:Date.now(),t:Date.now(),mg:S.mg,n,tar:add,md});if(S.log.length>300)S.log.length=300;
+function smoke(n){if(Date.now()-(S.logAt||0)<20000)return;S.logAt=Date.now();const add=tarPer(S.mg)*n,md=MP*n;S.tar=clamp(S.tar+add);S.mood=clamp(S.mood-md);S.lastSmoke=Date.now();S.log.unshift({id:Date.now(),t:Date.now(),mg:S.mg,n,tar:add,md});if(S.log.length>300)S.log.length=300;
   if(!S.away){A.cough=.9;puff(12);say(pick(['으악 연기!','왜 또...','콜록! 숨 막혀','나 방금 회색 됐어']));sfx('cough')}
   checkAway();save();renderPanel();renderCost()}
 function press(i){A.press[i]=.15}
@@ -698,7 +701,7 @@ function tick(){const n=Date.now();advance((n-S.t)/36e5);S.t=n;const now=perform
     if(S.tar>20&&now>nextCough){A.cough=.8;puff(6);say(pick(['콜록!','쿨럭','켁켁','콜록콜록']),1400);nextCough=now+(25000-(S.tar-20)/80*21000)*rnd(.6,1.4)}
     else if(now>nextChat&&!bubT){say(S.mood<35?pick(LONELY):pick(CHAT[stageOf(S.tar,S.mood)]));nextChat=now+rnd(9000,16000)}
     if(S.tar>55&&!RM&&Math.random()<.5)puff(1,LX+rnd(12,38),LY+rnd(14,20))}
-  if(++ticks%10==0)save();renderLive()}
+  if(++ticks%10==0)save();renderLive();logCd()}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   for(const k of['cough','pet','breath','preview','blink','cheer'])A[k]=Math.max(0,A[k]-dt);
   A.press=A.press.map(p=>Math.max(0,p-dt));
