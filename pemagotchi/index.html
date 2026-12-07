@@ -80,6 +80,12 @@ h1{font-size:clamp(48px,8vw,72px)}
 .step button{font:700 24px/1 Galmuri11,sans-serif;width:44px;height:44px;border:0;background:transparent;color:var(--ink);cursor:pointer}
 .step output{min-width:4.4em;text-align:center;font:700 15px Galmuri11,sans-serif}
 .note{color:var(--soft)}
+.mgnote{border:3px solid var(--edge);background:var(--btn);padding:10px 12px;display:grid;gap:4px}
+.mgnote b{font:700 15px Galmuri11,sans-serif}
+.mgnote .ex{color:var(--soft)}
+.mgnote.hi{border-color:#d92b2b;box-shadow:3px 3px 0 #d92b2b}
+.mgnote.hi b{color:light-dark(#b81f1f,#ff8a8a)}
+.step button:disabled{opacity:.35;cursor:default}
 .logs{list-style:none;margin:0;padding:0;display:grid}
 .logs li{display:grid;grid-template-columns:7.6em minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0;border-bottom:2px dashed var(--off)}
 .logs li.empty{display:block;color:var(--soft);border:0}
@@ -191,12 +197,12 @@ h1{font-size:clamp(48px,8vw,72px)}
         <div class="trio"><div><span>마지막 흡연</span><b id="fLast">기록 없음</b></div><div><span>오늘</span><b id="fToday">0개비</b></div><div><span>누적</span><b id="fAll">0개비</b></div></div>
         <form class="logbox" id="logF">
           <h3>흡연 기록</h3>
-          <div class="chips" id="br1" role="radiogroup" aria-label="피운 담배 종류"></div>
+          <div class="chips" id="mg1" role="radiogroup" aria-label="피운 담배의 타르 함량"></div>
           <div class="logrow">
             <div class="step"><button type="button" id="mn" aria-label="한 개비 빼기">-</button><output id="cnt">1개비</output><button type="button" id="pl" aria-label="한 개비 더하기">+</button></div>
             <button class="btn hot" type="submit">피웠어요, 기록</button>
           </div>
-          <p class="note">순한 맛도 똑같이 시커메져요. 저타르 담배는 더 깊고 자주 빨게 돼서 덜 해롭지 않아요.</p>
+          <div class="mgnote" id="mgNote" aria-live="polite"></div>
           <ul class="logs" id="logs"></ul>
           <p class="note">기록은 이 브라우저에만 저장돼요.</p>
         </form>
@@ -290,6 +296,16 @@ const BR=[
   {id:'esse',name:'에쎄',pack:['#ffffff','#2f5fb3'],filter:'#f2eee6',fd:'#d3cbbd',band:'#b9c1cc',paper:'#ffffff',slim:1},
   {id:'dun',name:'던힐',pack:['#1f2f5c','#c9a64a'],filter:'#d99a55',fd:'#ad7033',band:'#c9a64a',paper:'#ffffff'},
   {id:'rai',name:'레종',pack:['#6a4bc4','#ffffff'],filter:'#f1eef7',fd:'#cfc6e2',band:'#8f79d6',paper:'#ffffff'}];
+const MG=[
+  {v:0.1,ex:'에쎄 수 0.1, 레종 이오니아, 던힐 파인컷 울트라 0.1, 더원 0.1'},
+  {v:1,ex:'에쎄 엣지 1mg, 레종 블랙, 메비우스 LSS 원'},
+  {v:2,ex:'에쎄 체인지 더블'},
+  {v:3,ex:'레종 블루, 메비우스 윈드블루'},
+  {v:5,ex:'에쎄 센스 5, 에쎄 체인지 카페'},
+  {v:6,ex:'말보로 골드, 던힐 6mg, 메비우스 스카이블루'},
+  {v:8,ex:'말보로 레드, 메비우스 오리지널, 카멜 필터'}];
+const LOWMSG='순한 맛도 똑같이 시커메져요. 저타르 담배는 더 깊고 자주 빨게 돼서 덜 해롭지 않아요.';
+const HIMSG='고타르 담배는 한 개비마다 폐에 쌓이는 타르가 더 많아요. 타르 속 발암물질이 기관지 섬모를 망가뜨려 기침과 가래가 늘고, 폐암, 후두암, 만성폐쇄성폐질환(COPD) 위험이 커져요.';
 const IT=[
   {id:'phone',name:'아이폰',unit:'대',price:1550000,label:'아이폰 프로 1대 약 155만 원'},
   {id:'jeju',name:'제주도 여행',unit:'번',price:600000,label:'제주 2박 3일 약 60만 원'},
@@ -307,7 +323,7 @@ const fc=n=>n<10?String(Math.floor(n*10)/10):Math.floor(n).toLocaleString('ko-KR
 
 /* ---------- state ---------- */
 let S;
-function fresh(){const n=Date.now();return{name:'폐순이',born:n,t:n,tar:0,mood:90,lastSmoke:0,log:[],away:null,brand:'ionia',smashed:0,cost:{d:10,y:5,m:0,p:4500},sound:true,item:'phone'}}
+function fresh(){const n=Date.now();return{name:'폐순이',born:n,t:n,tar:0,mood:90,lastSmoke:0,log:[],away:null,brand:'ionia',smashed:0,cost:{d:10,y:5,m:0,p:4500},sound:true,item:'phone',mg:0.1}}
 function valid(d){return !!d&&typeof d.tar==='number'&&Array.isArray(d.log)&&!!d.cost}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -469,18 +485,22 @@ function renderPanel(){
   $('away').hidden=!away;
   if(away)$('letter').textContent=nm()+'의 편지: '+(S.away.r=='tar'?'숨이 막혀서 더는 못 있겠어. 공기 좋은 데 가서 살래. 찾지 마.':'나한테 관심도 없잖아. 친구네 가 있을게. 찾지 마.');
   const L=S.log.slice(0,5);
-  $('logs').innerHTML=L.length?L.map(e=>`<li><span>${when(e.t)}</span><span>${bname(e.b)} ${Number(e.n)}개비</span><button class="x" type="button" data-id="${Number(e.id)}" aria-label="이 기록 지우기">지우기</button></li>`).join('')+(S.log.length>5?`<li class="empty">이전 기록 ${S.log.length-5}개 더 있어요.</li>`:''):'<li class="empty">아직 기록이 없어요. 피웠다면 솔직하게 적어 주세요. 폐는 다 알아요.</li>';
+  $('logs').innerHTML=L.length?L.map(e=>`<li><span>${when(e.t)}</span><span>${e.mg!=null?'타르 '+Number(e.mg)+'mg':bname(e.b)} ${Number(e.n)}개비</span><button class="x" type="button" data-id="${Number(e.id)}" aria-label="이 기록 지우기">지우기</button></li>`).join('')+(S.log.length>5?`<li class="empty">이전 기록 ${S.log.length-5}개 더 있어요.</li>`:''):'<li class="empty">아직 기록이 없어요. 피웠다면 솔직하게 적어 주세요. 폐는 다 알아요.</li>';
 }
 function brandChips(id,name){$(id).innerHTML=BR.map(b=>`<label class="chip"><input type="radio" name="${name}" value="${b.id}"${b.id===S.brand?' checked':''}><span class="pack" style="background:linear-gradient(${b.pack[0]} 55%,${b.pack[1]} 55%)"></span>${b.name}</label>`).join('');
   $(id).addEventListener('change',e=>{S.brand=e.target.value;syncBrands();save()})}
-function syncBrands(){document.querySelectorAll('.chips input').forEach(i=>i.checked=i.value===S.brand);const b=BR.find(x=>x.id===S.brand)||BR[0];cigs.forEach(o=>{if(!o.frag)setBrand(o,b)})}
+function mgChips(){$('mg1').innerHTML=MG.map(m=>`<label class="chip"><input type="radio" name="mg" value="${m.v}"${m.v===S.mg?' checked':''}>${m.v}mg</label>`).join('');
+  $('mg1').addEventListener('change',e=>{S.mg=parseFloat(e.target.value);save();mgNote()});mgNote()}
+function mgNote(){const m=MG.find(x=>x.v===S.mg)||MG[0],hi=m.v>=5,el=$('mgNote');el.className='mgnote'+(hi?' hi':'');
+  el.innerHTML=`<b>타르 ${m.v}mg ${hi?'고타르':'저타르'}</b><span class="ex">${m.ex} 등</span><span>${hi?HIMSG:LOWMSG}</span><span class="ex">제품 예시는 공개 자료 기준이라 바뀌었을 수 있어요. 정확한 숫자는 갑 옆면 표기를 보세요.</span>`}
+function syncBrands(){document.querySelectorAll('#br2 input').forEach(i=>i.checked=i.value===S.brand);const b=BR.find(x=>x.id===S.brand)||BR[0];cigs.forEach(o=>{if(!o.frag)setBrand(o,b)})}
 function leave(r){if(S.away)return;S.away={r,t:Date.now()};A.walk={t:0,dir:1};bub.classList.remove('on');save();renderPanel()}
 function comeBack(){S.away=null;S.tar=Math.min(S.tar,80);S.mood=Math.max(S.mood,55);A.walk={t:0,dir:-1};setTimeout(()=>say('...다시 잘해 줘',3000),3300)}
 function checkAway(){if(S.away)return;if(S.tar>=100)leave('tar');else if(S.mood<=0)leave('lonely')}
 function advance(h){if(h<=0||S.away)return;S.mood=clamp(S.mood-3*h);const since=S.lastSmoke?(Date.now()-S.lastSmoke)/36e5:1e9;if(since>6)S.tar=clamp(S.tar-.6*h);checkAway()}
 let cnt=1;
-function setCnt(n){cnt=clamp(n,1,20);$('cnt').textContent=cnt+'개비'}
-function smoke(n){S.tar=clamp(S.tar+TP*n);S.mood=clamp(S.mood-MP*n);S.lastSmoke=Date.now();S.log.unshift({id:Date.now(),t:Date.now(),b:S.brand,n});if(S.log.length>300)S.log.length=300;
+function setCnt(n){cnt=clamp(n,1,3);$('cnt').textContent=cnt+'개비';$('mn').disabled=cnt<=1;$('pl').disabled=cnt>=3}
+function smoke(n){S.tar=clamp(S.tar+TP*n);S.mood=clamp(S.mood-MP*n);S.lastSmoke=Date.now();S.log.unshift({id:Date.now(),t:Date.now(),mg:S.mg,n});if(S.log.length>300)S.log.length=300;
   if(!S.away){A.cough=.9;puff(12);say(pick(['으악 연기!','왜 또...','콜록! 숨 막혀','나 방금 회색 됐어']));sfx('cough')}
   checkAway();save();renderPanel();renderCost()}
 function press(i){A.press[i]=.15}
@@ -697,7 +717,7 @@ function start(data){
   $('nm').value=S.name;
   $('nm').addEventListener('input',e=>{S.name=e.target.value.trim().slice(0,8)||'폐순이';save();renderPanel()});
   $('nm').addEventListener('change',()=>say('내 이름은 '+nm()+'!'));
-  brandChips('br1','b1');brandChips('br2','b2');
+  if(typeof S.mg!=='number')S.mg=0.1;mgChips();brandChips('br2','b2');setCnt(1);
   $('mn').onclick=()=>setCnt(cnt-1);$('pl').onclick=()=>setCnt(cnt+1);
   $('logF').addEventListener('submit',e=>{e.preventDefault();audio();smoke(cnt);setCnt(1)});
   $('logs').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;const i=S.log.findIndex(x=>x.id==b.dataset.id);if(i<0)return;const[en]=S.log.splice(i,1);
