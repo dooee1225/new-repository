@@ -159,9 +159,37 @@ h1{font-size:clamp(48px,8vw,72px)}
 .foot b{font:700 36px/1.2 Galmuri11,sans-serif;color:#fff;white-space:nowrap}
 @media(max-width:600px){.mt{grid-template-columns:4.8em minmax(0,1fr) 5.8em;gap:8px}.logs li{grid-template-columns:6.6em minmax(0,1fr) auto}.age{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}.bub,.bdone,.abub{transition:none}}
+/* ---------- intro video ---------- */
+.intro{position:fixed;inset:0;z-index:100;background:#20131e;display:grid;place-items:center;transition:opacity .4s steps(4)}
+.intro.out{opacity:0;pointer-events:none}
+.ibox{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9}
+.ibox video{display:block;width:100%;height:100%;background:#000}
+.istart{position:absolute;left:50%;top:90.3%;transform:translate(-50%,-50%);font:700 clamp(15px,2.6vw,30px)/1 Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:.55em 1.1em;min-height:44px;background:var(--ember);color:#1d0e08;border:3px solid #000;box-shadow:5px 5px 0 #000;animation:iblink 1s steps(2) infinite}
+.istart[hidden]{display:none}
+.istart:hover{filter:brightness(1.08)}
+.istart:active{transform:translate(calc(-50% + 5px),calc(-50% + 5px));box-shadow:none}
+.istart:focus-visible,.ictl button:focus-visible{outline:3px dashed var(--gold);outline-offset:4px}
+@keyframes iblink{50%{background:#ffb26b}}
+.ictl{position:fixed;right:16px;top:16px;display:flex;gap:10px;z-index:101}
+.ictl button{font:15px Galmuri14,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;min-height:44px;padding:6px 14px;background:rgba(0,0,0,.55);color:#fff;border:2px solid #fff;cursor:pointer}
+.ictl button:hover{background:rgba(0,0,0,.8)}
+.iplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 clamp(18px,3.4vw,36px)/1 Galmuri11,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;padding:.6em 1.2em;min-height:56px;background:#fff;color:#20131e;border:3px solid #000;box-shadow:5px 5px 0 #000;cursor:pointer}
+.iplay[hidden]{display:none}
+.iplay:focus-visible{outline:3px dashed var(--gold);outline-offset:4px}
+@media(max-aspect-ratio:4/3){.istart{top:auto;bottom:-18px;transform:translate(-50%,100%)}.istart:active{transform:translate(calc(-50% + 5px),calc(100% + 5px))}}
+body.ilock{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.istart{animation:none}.intro{transition:none}}
 </style>
 </head>
-<body>
+<body class="ilock">
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="폐마고치 인트로 영상">
+  <div class="ibox">
+    <video id="iv" src="intro.mp4" playsinline muted autoplay preload="auto"></video>
+    <button class="iplay" id="iPlay" type="button" hidden>▶ 재생</button>
+    <button class="istart" id="iStart" type="button" hidden>▶ 폐마고치 시작하기</button>
+  </div>
+  <div class="ictl"><button id="iSnd" type="button">소리 켜기</button><button id="iSkip" type="button">건너뛰기</button></div>
+</div>
 <nav class="top" aria-label="사이트 메뉴">
   <a class="logo" href="#lung"><canvas id="navCv" width="50" height="40" aria-hidden="true"></canvas>폐마고치</a>
   <div class="nav"><a href="#lung">내 폐 키우기</a><a href="#cost">담배값 환생</a><a href="#ball">담뿌볼</a></div>
@@ -744,6 +772,36 @@ function start(data){
   requestAnimationFrame(loop)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
+</script>
+<script>
+/* ---------- intro video: plays first, real start button at the end ---------- */
+(()=>{
+  const box=document.getElementById('intro'),v=document.getElementById('iv'),
+        go=document.getElementById('iStart'),pl=document.getElementById('iPlay'),snd=document.getElementById('iSnd'),skip=document.getElementById('iSkip');
+  const CARD=10.0, BTN=10.6;           // end card starts at 10.0s, button shows at 10.6s
+  let shown=false,closed=false;
+  function showBtn(){if(shown)return;shown=true;pl.hidden=true;go.hidden=false;skip.hidden=true;go.focus({preventScroll:true})}
+  function beep(){try{const AC=new(window.AudioContext||window.webkitAudioContext)(),t=AC.currentTime;
+    [[1320,0],[1760,.09]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;
+      g.gain.setValueAtTime(.12,t+d);g.gain.exponentialRampToValueAtTime(.001,t+d+.12);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.14)});
+    setTimeout(()=>AC.close(),600)}catch(e){}}
+  function close(){if(closed)return;closed=true;beep();v.pause();box.classList.add('out');document.body.classList.remove('ilock');
+    document.getElementById('lung').scrollIntoView({behavior:'auto'});
+    setTimeout(()=>{box.remove();document.getElementById('nm')?.focus({preventScroll:true})},450)}
+  v.addEventListener('timeupdate',()=>{if(v.currentTime>=BTN)showBtn()});
+  v.addEventListener('ended',showBtn);
+  v.addEventListener('error',close);                       // no video file -> go straight to the game
+  if(v.error||v.networkState===3){close();return}           // failed before this script ran
+  const askPlay=()=>{if(!shown&&!closed){pl.hidden=false;pl.focus({preventScroll:true})}};
+  try{const r=v.play();if(r&&r.catch)r.catch(askPlay)}catch(e){askPlay()}   // muted autoplay; if blocked, show a big play button
+  pl.onclick=()=>{v.muted=false;snd.textContent='소리 끄기';pl.hidden=true;v.play().catch(()=>{v.muted=true;snd.textContent='소리 켜기';v.play().catch(()=>{})})};
+  v.addEventListener('playing',()=>{pl.hidden=true});
+  box.addEventListener('click',e=>{if(e.target===v&&v.paused&&!shown)v.play()});
+  snd.onclick=()=>{v.muted=!v.muted;snd.textContent=v.muted?'소리 켜기':'소리 끄기';if(!v.muted&&v.paused&&!shown)v.play()};
+  skip.onclick=()=>{v.currentTime=CARD+0.6;v.play().catch(()=>{});showBtn()};
+  go.onclick=close;
+  document.addEventListener('keydown',e=>{if(closed)return;if(e.key==='Escape'){shown?close():skip.click()}});
+})();
 </script>
 </body>
 </html>
