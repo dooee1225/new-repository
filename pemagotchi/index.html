@@ -229,7 +229,7 @@ body.ilock{overflow:hidden}
           <div class="chips" id="mg1" role="radiogroup" aria-label="피운 담배의 타르 함량"></div>
           <div class="logrow">
             <div class="step"><button type="button" id="mn" aria-label="한 개비 빼기">-</button><output id="cnt">1개비</output><button type="button" id="pl" aria-label="한 개비 더하기">+</button></div>
-            <button class="btn hot" id="logBtn" type="submit">피웠어요, 기록</button>
+            <button class="btn hot" id="logBtn" type="submit">기록하기</button>
           </div>
           <div class="mgnote" id="mgNote" aria-live="polite"></div>
           <ul class="logs" id="logs"></ul>
@@ -511,7 +511,7 @@ function renderLive(){
   const days=Math.floor((t0-new Date(S.born).setHours(0,0,0,0))/864e5)+1;$('age').textContent='D+'+days;
 }
 function logCd(){const left=Math.min(20,Math.ceil((20000-(Date.now()-(S.logAt||0)))/1000)),b=$('logBtn');
-  if(left>0){b.disabled=true;b.textContent='다음 기록까지 '+left+'초'}else if(b.disabled){b.disabled=false;b.textContent='피웠어요, 기록'}}
+  if(left>0){b.disabled=true;b.textContent='다음 기록까지 '+left+'초'}else if(b.disabled){b.disabled=false;b.textContent='기록하기'}}
 function renderPanel(){
   renderLive();logCd();const away=!!S.away;
   $('away').hidden=!away;
