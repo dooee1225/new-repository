@@ -252,7 +252,7 @@ body.ilock{overflow:hidden}
         <div class="fld"><span>하루에 피우는 양</span><span class="r"><label><input id="cD" type="number" inputmode="decimal" min="0" max="100" step="1" aria-label="하루 개비 수">개비</label></span></div>
         <div class="fld"><span>피운 기간</span><span class="r"><label><input id="cY" type="number" inputmode="numeric" min="0" max="80" step="1" aria-label="년">년</label><label><input id="cM" type="number" inputmode="numeric" min="0" max="11" step="1" aria-label="개월">개월</label></span></div>
         <div class="fld"><span>한 갑(20개비) 가격</span><span class="r"><label><input id="cP" type="number" inputmode="numeric" min="0" max="100000" step="100" aria-label="한 갑 가격">원</label></span></div>
-        <p class="fine">처음 숫자는 예시값입니다. 내 숫자로 바꿔 보십시오.</p>
+        <p class="fine">처음 숫자는 예시값입니다. 내 숫자로 바꿔 보세요.</p>
       </form>
       <div class="burn">
         <div class="tabs" id="tabs" aria-label="환생시킬 물건"></div>
@@ -273,7 +273,7 @@ body.ilock{overflow:hidden}
   <div class="wrap">
     <div class="bhead">
       <h2>담뿌볼</h2>
-      <p>담배 생각은 보통 몇 분이면 가라앉습니다. 그 3분을 담배를 누르고, 굴리고, 부숴서 채우십시오. 담배를 부술 때마다 폐가 선반에서 뛰어내려 공중제비를 돌고 다시 제자리로 돌아갑니다.</p>
+      <p>담배 생각은 보통 몇 분이면 가라앉습니다. 그 3분을 담배를 누르고, 굴리고, 부숴서 채우세요. 담배를 부술 때마다 폐가 선반에서 뛰어내려 공중제비를 돌고 다시 제자리로 돌아갑니다.</p>
     </div>
     <div class="chips" id="br2" role="radiogroup" aria-label="부술 담배 종류"></div>
     <div class="arena">
@@ -285,7 +285,7 @@ body.ilock{overflow:hidden}
         <button class="btn" id="mute" type="button">소리 켬</button>
       </div>
       <div class="astage" id="astage">
-        <canvas id="ballCv" width="240" height="135" tabindex="0" aria-label="담뿌볼 놀이판. 담배를 누르거나 끌어서 던지십시오. 키보드는 스페이스로 치고 화살표로 굴립니다."></canvas>
+        <canvas id="ballCv" width="240" height="135" tabindex="0" aria-label="담뿌볼 놀이판. 담배를 누르거나 끌어서 던지세요. 키보드는 스페이스로 치고 화살표로 굴립니다."></canvas>
         <p class="abub" id="abub"></p>
         <div class="done" id="done" hidden>
           <div class="dcard">
@@ -369,7 +369,7 @@ function lungCol(tar){const t=tar/100,[a,b,u]=t<.5?[ST[0],ST[1],t*2]:[ST[1],ST[2
 const EYES={normal:[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2]],happy:[[-1,2],[0,1],[1,1],[2,2]],meh:[[-1,1],[0,1],[1,1],[2,1],[0,2],[1,2]],dead:[[-1,0],[2,0],[0,1],[1,1],[-1,2],[2,2]],blink:[[-1,2],[0,2],[1,2],[2,2]],coughL:[[0,0],[1,1],[0,2]],coughR:[[1,0],[0,1],[1,2]],starL:[[1,0],[0,1],[1,1],[2,1],[1,2]],starR:[[0,0],[-1,1],[0,1],[1,1],[0,2]]};
 const MOUTH={happy:{d:[[-1,0],[2,0],[0,1],[1,1]],r:[[0,0],[1,0]]},normal:{d:[[-1,0],[0,1],[1,1],[2,0]]},meh:{d:[[-1,1],[0,1],[1,1],[2,1]]},rot:{d:[[-2,1],[-1,0],[0,1],[1,0],[2,1],[3,0]]},dead:{d:[[-1,0],[0,0],[1,0],[2,0]],r:[[1,1],[2,1],[1,2]]},cough:{d:[[0,-1],[1,-1],[-1,0],[2,0],[-1,1],[2,1],[0,2],[1,2]],r:[[0,0],[1,0],[0,1],[1,1]]},small:{d:[[0,1],[1,1]]}};
 const FACES=[{e:'happy',m:'happy',b:1},{e:'normal',m:'normal',b:1},{e:'meh',m:'meh'},{e:'meh',m:'rot',bags:1,sweat:1},{e:'dead',m:'dead',bags:1}];
-const STAT=['분홍빛 반짝반짝. 숨 쉴 맛 납니다.','아직 괜찮습니다. 살짝 칙칙해졌습니다.','회색빛이 돕니다. 목이 칼칼하다고 합니다.','시커멓게 변하는 중. 기침이 잦아졌습니다.','거의 숯덩이입니다. 가방을 싸고 있습니다.'];
+const STAT=['분홍빛 반짝반짝. 숨 쉴 맛 나요.','아직 괜찮아요. 살짝 칙칙해졌어요.','회색빛이 돌아요. 목이 칼칼하대요.','시커멓게 변하는 중. 기침이 잦아졌어요.','거의 숯덩이예요. 가방을 싸고 있어요.'];
 const stageOf=(tar,mood)=>{const s=tar*.75+(100-mood)*.35;return s<18?0:s<38?1:s<58?2:s<80?3:4};
 function makeLung(tar,f,inf){
   const T=tar/100,C=lungCol(tar),g=new Array(LW*LH).fill(null),rx=10.5+inf,ry=14.5;
@@ -505,7 +505,7 @@ function renderLive(){
   const rows=[['깨끗함',clean,clean>60?'#ff8fb0':clean>30?'#a8949b':'#3d3337',Math.round(clean)+'%'],['기분',S.mood,'#ffcf4a',Math.round(S.mood)+'%'],['가출 위험',risk,risk<50?'#5cc6a6':risk<80?'#ff9a3d':'#ff3d3d',rl]];
   $('mts').innerHTML=rows.map(([l,v,c,txt])=>`<div class="mt"><span>${l}</span><div class="seg" role="meter" aria-label="${l}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v)}">${Array.from({length:10},(_,i)=>`<i${i<Math.ceil(v/10)?` style="background:${c}"`:''}></i>`).join('')}</div><b>${txt}</b></div>`).join('');
   const st=stageOf(S.tar,S.mood);
-  $('stat').textContent=away?'집에 없습니다. 남긴 편지를 읽어 보십시오. 폐가 없어도 연기는 몸으로 들어갑니다.':STAT[st]+(S.mood<35?' 오래 혼자 둬서 삐졌습니다. 쓰다듬어 주십시오.':'');
+  $('stat').textContent=away?'집에 없어요. 남긴 편지를 읽어 보세요. 폐가 없어도 연기는 몸으로 들어가요.':STAT[st]+(S.mood<35?' 오래 혼자 둬서 삐졌어요. 쓰다듬어 주세요.':'');
   const t0=today0(),tc=S.log.filter(e=>e.t>=t0).reduce((a,e)=>a+e.n,0),all=S.log.reduce((a,e)=>a+e.n,0);
   $('fLast').textContent=rel(S.lastSmoke);$('fToday').textContent=tc+'개비';$('fAll').textContent=all.toLocaleString('ko-KR')+'개비';
   const days=Math.floor((t0-new Date(S.born).setHours(0,0,0,0))/864e5)+1;$('age').textContent='D+'+days;
@@ -517,7 +517,7 @@ function renderPanel(){
   $('away').hidden=!away;
   if(away)$('letter').textContent=nm()+'의 편지: '+(S.away.r=='tar'?'숨이 막혀서 더는 못 있겠어. 공기 좋은 데 가서 살래. 찾지 마.':'나한테 관심도 없잖아. 친구네 가 있을게. 찾지 마.');
   const L=S.log.slice(0,5);
-  $('logs').innerHTML=L.length?L.map(e=>`<li><span>${when(e.t)}</span><span>${e.mg!=null?'타르 '+Number(e.mg)+'mg':bname(e.b)} ${Number(e.n)}개비</span><button class="x" type="button" data-id="${Number(e.id)}" aria-label="이 기록 지우기">지우기</button></li>`).join('')+(S.log.length>5?`<li class="empty">이전 기록 ${S.log.length-5}개 더 있습니다.</li>`:''):'<li class="empty">아직 기록이 없습니다. 피웠다면 솔직하게 적어 주십시오. 폐는 다 압니다.</li>';
+  $('logs').innerHTML=L.length?L.map(e=>`<li><span>${when(e.t)}</span><span>${e.mg!=null?'타르 '+Number(e.mg)+'mg':bname(e.b)} ${Number(e.n)}개비</span><button class="x" type="button" data-id="${Number(e.id)}" aria-label="이 기록 지우기">지우기</button></li>`).join('')+(S.log.length>5?`<li class="empty">이전 기록 ${S.log.length-5}개 더 있어요.</li>`:''):'<li class="empty">아직 기록이 없어요. 피웠다면 솔직하게 적어 주세요. 폐는 다 알아요.</li>';
 }
 function brandChips(id,name){$(id).innerHTML=BR.map(b=>`<label class="chip"><input type="radio" name="${name}" value="${b.id}"${b.id===S.brand?' checked':''}><span class="pack" style="background:linear-gradient(${b.pack[0]} 55%,${b.pack[1]} 55%)"></span>${b.name}</label>`).join('');
   $(id).addEventListener('change',e=>{S.brand=e.target.value;syncBrands();save()})}
@@ -587,7 +587,7 @@ function drawBurn(dt){
   if(B.st=='burning'&&all&&B.t>B.maxD+2.2){B.st='ash';const it=curItem();$('bdone').textContent=won(costCalc().w)+'어치 '+it.name+', 연기로 사라짐';$('bdone').classList.add('on');$('fire').textContent='다시 환생시키기'}
   drawParts(bx,bp,dt)}
 function renderCost(){const r=costCalc(),[ph,je,ch]=[IT[0],IT[1],IT[2]].map(i=>r.w/i.price);
-  if(r.w<1){$('find').textContent='아직 태운 돈이 없습니다. 그대로 지키십시오.';$('find2').textContent=''}
+  if(r.w<1){$('find').textContent='아직 태운 돈이 없습니다. 그대로 지켜요.';$('find2').textContent=''}
   else if(ph>=1){$('find').textContent='당신은 아이폰 '+jo(fc(ph)+'대','을','를')+' 태웠습니다.';$('find2').textContent='제주도 여행으로 치면 '+fc(je)+'번, 치킨으로는 '+fc(ch)+'마리입니다.'}
   else{$('find').textContent='당신은 치킨 '+fc(ch)+'마리를 태웠습니다.';$('find2').textContent='제주도 여행으로 치면 '+fc(je)+'번입니다.'}
   const km=r.cigs*.084/1000,mins=r.cigs*5;
