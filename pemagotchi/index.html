@@ -65,6 +65,15 @@ h1{font-size:clamp(48px,8vw,72px)}
 .seg{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;height:18px}
 .seg i{background:var(--off)}
 .mt b{text-align:right;white-space:nowrap;font-weight:400}
+.quit{display:grid;gap:6px;padding:14px 16px;border:3px solid var(--edge);background:var(--btn)}
+.qhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.qhead span{color:var(--soft)}
+.qhead b{font:700 clamp(30px,4.4vw,44px)/1.1 Galmuri11,sans-serif;color:#e5405e}
+.quit.off .qhead b{color:var(--soft)}
+.qsub,.qnext{margin:0}
+.qnext{color:var(--soft)}
+.quit .btn{justify-self:start}
+.quit .btn[hidden]{display:none}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .trio div{border-top:3px solid var(--edge);padding-top:6px}
 .trio span{display:block;color:var(--soft)}
@@ -229,6 +238,12 @@ body.ilock{overflow:hidden}
         <div class="who"><label for="nm">폐 이름</label><input id="nm" maxlength="8" autocomplete="off" spellcheck="false"><span class="age" id="age">D+1</span></div>
         <div class="mts" id="mts"></div>
         <p id="stat"></p>
+        <div class="quit" id="quit">
+          <div class="qhead"><span>금연</span><b id="qD">D+0</b></div>
+          <p class="qsub" id="qSub"></p>
+          <p class="qnext" id="qNext"></p>
+          <button class="btn hot" id="qBtn" type="button">오늘부터 금연 시작</button>
+        </div>
         <div class="trio"><div><span>마지막 흡연</span><b id="fLast">기록 없음</b></div><div><span>오늘</span><b id="fToday">0개비</b></div><div><span>누적</span><b id="fAll">0개비</b></div></div>
         <form class="logbox" id="logF">
           <h3>흡연 기록</h3>
@@ -514,7 +529,17 @@ const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 function rel(t){if(!t)return'기록 없음';const m=(Date.now()-t)/6e4;if(m<1)return'방금';if(m<60)return(m|0)+'분 전';const h=m/60;if(h<24)return(h|0)+'시간 전';return(h/24|0)+'일 전'}
 function when(t){const d=new Date(t),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),t0=today0();return t>=t0?'오늘 '+hm:t>=t0-864e5?'어제 '+hm:(d.getMonth()+1)+'.'+d.getDate()+' '+hm}
 const bname=id=>(BR.find(b=>b.id===id)||BR[0]).name;
-function renderLive(){
+const QM=[[20/1440,'20분','심장 박동과 혈압이 내려가기 시작합니다.'],[.5,'12시간','혈중 일산화탄소가 정상 수준으로 돌아옵니다.'],[14,'2주','혈액 순환이 좋아지고 폐 기능이 나아지기 시작합니다.'],[30,'1개월','기침과 숨참이 줄어들기 시작합니다.'],[365,'1년','관상동맥 심장병 위험이 흡연자의 절반으로 줄어듭니다.'],[365*5,'5년','뇌졸중 위험이 비흡연자 수준에 가까워집니다.'],[365*10,'10년','폐암 사망 위험이 흡연자의 절반 정도로 줄어듭니다.']];
+function dur(ms){const m=ms/6e4|0,d=m/1440|0,h=(m%1440)/60|0,mm=m%60;return d?d+'일 '+h+'시간':h?h+'시간 '+mm+'분':mm+'분'}
+function renderQuit(){const q=S.quit||{},on=!!q.start;$('quit').classList.toggle('off',!on);$('qBtn').hidden=on;
+  if(!on){$('qD').textContent='D+0';$('qSub').textContent=q.best?'지난 최고 기록 D+'+q.best+'. 다시 시작해 보세요.':'금연을 시작하면 오늘이 D+1이 됩니다. 흡연을 기록하면 처음부터 다시 셉니다.';$('qNext').textContent='';return}
+  const el=Date.now()-q.start,d=Math.floor((today0()-new Date(q.start).setHours(0,0,0,0))/864e5)+1,ed=el/864e5;
+  $('qD').textContent='D+'+d;
+  const c=S.cost||{},save=ed*(+c.d||0)*(+c.p||0)/20;
+  $('qSub').textContent=dur(el)+'째 금연 중'+(save>=1?' · 아낀 돈 약 '+won(save):'')+(q.best>d?' · 최고 기록 D+'+q.best:'');
+  const nx=QM.find(m=>ed<m[0]),last=[...QM].reverse().find(m=>ed>=m[0]);
+  $('qNext').textContent=nx?'금연 '+nx[1]+' 후: '+nx[2]+' ('+dur((nx[0]-ed)*864e5)+' 남음)':last?last[1]+' 지남: '+last[2]:''}
+function renderLive(){renderQuit();
   const away=!!S.away,clean=100-S.tar,risk=away?100:Math.max(S.tar,100-S.mood);
   const rl=away?'가출함':risk<50?'안전':risk<75?'짐 싸는 중':risk<90?'현관 앞':'문고리 잡음';
   const rows=[['깨끗함',clean,clean>60?'#ff8fb0':clean>30?'#a8949b':'#3d3337',Math.round(clean)+'%'],['기분',S.mood,'#ffcf4a',Math.round(S.mood)+'%'],['가출 위험',risk,risk<50?'#5cc6a6':risk<80?'#ff9a3d':'#ff3d3d',rl]];
@@ -548,7 +573,7 @@ function checkAway(){if(S.away)return;if(S.tar>=100)leave('tar');else if(S.mood<
 function advance(h){if(h<=0||S.away)return;S.mood=clamp(S.mood-2.4*h);const since=S.lastSmoke?(Date.now()-S.lastSmoke)/36e5:1e9;if(since>6)S.tar=clamp(S.tar-.6*h);checkAway()}
 let cnt=1;
 function setCnt(n){cnt=clamp(n,1,3);$('cnt').textContent=cnt+'개비';$('mn').disabled=cnt<=1;$('pl').disabled=cnt>=3}
-function smoke(n){if(Date.now()-(S.logAt||0)<20000)return;S.logAt=Date.now();const add=tarPer(S.mg)*n,md=MP*n;S.tar=clamp(S.tar+add);S.mood=clamp(S.mood-md);S.lastSmoke=Date.now();S.log.unshift({id:Date.now(),t:Date.now(),mg:S.mg,n,tar:add,md});if(S.log.length>300)S.log.length=300;
+function smoke(n){if(Date.now()-(S.logAt||0)<20000)return;S.logAt=Date.now();const add=tarPer(S.mg)*n,md=MP*n;S.tar=clamp(S.tar+add);S.mood=clamp(S.mood-md);if(S.quit&&S.quit.start){const qd=Math.floor((today0()-new Date(S.quit.start).setHours(0,0,0,0))/864e5)+1;S.quit.best=Math.max(S.quit.best||0,qd);S.quit.start=null}S.lastSmoke=Date.now();S.log.unshift({id:Date.now(),t:Date.now(),mg:S.mg,n,tar:add,md});if(S.log.length>300)S.log.length=300;
   if(!S.away){A.cough=.9;puff(12);say(pick(['으악 연기!','왜 또...','콜록! 숨 막혀','나 방금 회색 됐어']));sfx('cough')}
   checkAway();save();renderPanel();renderCost()}
 function press(i){A.press[i]=.15}
@@ -770,6 +795,7 @@ function start(data){
   $('nm').addEventListener('input',e=>{S.name=e.target.value.trim().slice(0,8)||'폐순이';save();renderPanel()});
   $('nm').addEventListener('change',()=>say('내 이름은 '+nm()+'!'));
   if(typeof S.mg!=='number')S.mg=0.1;mgChips();brandChips('br2','b2');setCnt(1);shellChips();
+  $('qBtn').onclick=()=>{S.quit=Object.assign(S.quit||{},{start:Date.now()});save();renderLive();if(!S.away){hearts(4);sfx('pet');say('금연 D+1! 같이 해 보자',3500)}};
   $('shells').addEventListener('change',e=>{if(e.target.name!=='shell')return;S.shell=e.target.value;SH=null;save();sfx('pet')});
   $('mn').onclick=()=>setCnt(cnt-1);$('pl').onclick=()=>setCnt(cnt+1);
   $('logF').addEventListener('submit',e=>{e.preventDefault();audio();smoke(cnt);setCnt(1)});
