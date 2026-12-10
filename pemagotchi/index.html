@@ -567,6 +567,8 @@ const T=k=>{const v=(TALK[S.pers]||TALK.basic)[k];return v===undefined?TALK.basi
 /* ---------- sound ---------- */
 let AC=null;
 function audio(){if(!S.sound)return;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){AC=null}}
+/* 폰에서는 터치의 pointerdown이 '사용자 동작'으로 안 쳐져서 소리가 잠긴 채로 남음 → 손을 뗄 때/클릭/키 입력마다 다시 깨움 */
+['pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(S&&S.sound&&(!AC||AC.state!=='running'))audio()},{capture:true,passive:true}));
 function tone(f0,f1,d,type,g){if(!AC||!S.sound)return;const t=AC.currentTime,o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+d+.02)}
 function noise(d,f,g){if(!AC||!S.sound)return;const n=AC.sampleRate*d|0,bf=AC.createBuffer(1,n,AC.sampleRate),ch=bf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n)**2;const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),v=AC.createGain();s.buffer=bf;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=.8;v.gain.value=g;s.connect(fl).connect(v).connect(AC.destination);s.start()}
 const SFX={squish:()=>tone(320,110,.14,'sine',.12),tap:()=>tone(220,90,.07,'square',.05),bonk:()=>tone(140,60,.1,'triangle',.15),smash:()=>{noise(.28,1400,.35);tone(110,40,.18,'sine',.25)},cough:()=>{noise(.12,700,.3);setTimeout(()=>noise(.14,600,.25),170)},pet:()=>tone(660,990,.1,'sine',.06),breath:()=>noise(.9,500,.08),fire:()=>noise(1.4,900,.12),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.14,'square',.05),i*110))};
@@ -636,10 +638,12 @@ function smoke(n){if(Date.now()-(S.logAt||0)<20000)return;S.logAt=Date.now();con
 function press(i){A.press[i]=.15}
 function pet(){audio();press(0);if(S.away){say('...아무도 없다',1500);return}S.mood=clamp(S.mood+(S.pers==='menhera'?9:6));A.pet=1.6;hearts(S.pers==='menhera'?5:3);say(pick(T('pet')));sfx('pet');save();renderPanel()}
 const BRMAX=3;
-function breathe(){audio();press(1);if(S.away||A.breath>0)return;A.breath=2.6;S.mood=clamp(S.mood+4);nextCough=performance.now()+20000;
+function breathe(){audio();press(1);if(S.away||A.breath>0)return;
   const dk=new Date().toDateString();if(S.brDay!==dk){S.brDay=dk;S.brN=0}S.brN=S.brN|0;
-  const amt=S.brN<BRMAX?Math.max(0,Math.min(3,S.tar)):0;A.brFrom=S.tar;S.tar=clamp(S.tar-amt);if(amt>0)S.brN++;A.brTo=S.tar;
-  say(amt>0?'흐읍... 후우 (깨끗함 +'+(Math.round(amt*10)/10)+', 오늘 '+(BRMAX-S.brN)+'번 남음)':S.tar>0?'후우... 오늘 심호흡 '+BRMAX+'번 다 했어':'흐읍... 후우',2600);sfx('breath');setTimeout(()=>sparks(8),1300);save();renderPanel()}
+  if(S.brN>=BRMAX){say('오늘 심호흡은 '+BRMAX+'번 다 했어. 내일 또 하자',2400);return}
+  S.brN++;A.breath=2.6;S.mood=clamp(S.mood+4);nextCough=performance.now()+20000;
+  const amt=Math.max(0,Math.min(3,S.tar));A.brFrom=S.tar;S.tar=clamp(S.tar-amt);A.brTo=S.tar;
+  const left=BRMAX-S.brN;say((amt>0?'흐읍... 후우 (깨끗함 +'+(Math.round(amt*10)/10)+')':'흐읍... 후우')+(left?' 오늘 '+left+'번 남음':' 오늘은 끝!'),2600);sfx('breath');setTimeout(()=>sparks(8),1300);save();renderPanel()}
 function preview(){const wk=S.log.filter(e=>Date.now()-e.t<7*864e5).reduce((a,e)=>a+e.n,0)/7;A.preview=4.5;
   if(wk>0){A.pvTar=Math.min(97,70+wk*6);A.pvMood=15;say('하루 '+(Math.round(wk*10)/10)+'개비씩 10년이면 나는 이래...',4500)}else{A.pvTar=S.tar*.3;A.pvMood=95;say('안 피우면 10년 뒤엔 이만큼 깨끗해져!',4500)}}
 function adopt(){const keep={cost:S.cost,sound:S.sound,brand:S.brand,item:S.item,shell:S.shell,pers:S.pers,coin:S.coin,att:S.att};S=Object.assign(fresh(),keep);A.walk=null;A.preview=0;dp=[];$('nm').value=S.name;save();renderPanel();say(T('adopt'),3500)}
@@ -699,12 +703,12 @@ function readCost(){const v=(id,max)=>{const n=parseFloat($(id).value);return is
 const acv=$('ballCv'),ac=acv.getContext('2d');ac.imageSmoothingEnabled=false;const AW=240,AH=135,FL=AH-12,OUT='#2a1520';
 const abg=document.createElement('canvas');abg.width=AW;abg.height=AH;
 const ABG={basic:{wall:'#fde6ee',pat:'#f6cfdc',glass:'#bfe9ff',glass2:'#e3f6ff',cloud:'#ffffff',shelf:'#ffffff',shelfD:'#e9c6d4',base:'#e7b9c9',fl:'#7fdcc0',fl2:'#6cd0b2'},
-  menhera:{wall:'#2e1d38',pat:'#4a2b55',glass:'#1b1233',glass2:'#2a1d4d',cloud:'#ffd6f0',shelf:'#5a3a66',shelfD:'#3a2444',base:'#5a2f5c',fl:'#3d2448',fl2:'#4a2b55'}};
+  menhera:{wall:'#f4dcef',pat:'#e6bfdc',glass:'#2a1d4d',glass2:'#3a2c66',cloud:'#ffd6f0',shelf:'#ffffff',shelfD:'#d9a6cf',base:'#d9a6cf',fl:'#c79bd6',fl2:'#b98bc9'}};
 function paintArena(){const P=ABG[S&&S.pers]||ABG.basic,c=abg.getContext('2d');c.fillStyle=P.wall;c.fillRect(0,0,AW,AH);c.fillStyle=P.pat;for(let y=4;y<FL;y+=12)for(let x=(y/12%2)*6+3;x<AW;x+=12){c.fillRect(x,y,1,3);c.fillRect(x-1,y+1,3,1)}
   c.fillStyle=OUT;c.fillRect(12,10,46,32);c.fillStyle=P.glass;c.fillRect(14,12,42,28);c.fillStyle=P.glass2;c.fillRect(14,12,42,6);c.fillStyle=P.cloud;c.fillRect(20,22,12,4);c.fillRect(23,20,7,2);c.fillRect(40,28,10,3);c.fillStyle=OUT;c.fillRect(34,12,2,28);c.fillRect(14,25,42,2);
   c.fillStyle=P.shelf;c.fillRect(AW-60,48,56,5);c.fillRect(AW-56,46,48,2);c.fillStyle=P.shelfD;c.fillRect(AW-60,53,56,1);
   c.fillStyle=P.base;c.fillRect(0,FL-2,AW,2);c.fillStyle=P.fl;c.fillRect(0,FL,AW,AH-FL);c.fillStyle=P.fl2;for(let y=FL+2;y<AH;y+=4)c.fillRect(0,y,AW,2);c.fillStyle=OUT;c.fillRect(0,FL,AW,1);
-  if(P===ABG.menhera){c.fillStyle='#ff86c2';for(const [hx,hy] of[[60,8],[AW-30,18],[AW-90,30]]){c.fillRect(hx,hy,1,1);c.fillRect(hx+2,hy,1,1);c.fillRect(hx-1,hy+1,5,1);c.fillRect(hx,hy+2,3,1);c.fillRect(hx+1,hy+3,1,1)}}}
+  if(P===ABG.menhera){c.fillStyle='#ff4f9a';for(const [hx,hy] of[[60,8],[AW-30,18],[AW-90,30]]){c.fillRect(hx,hy,1,1);c.fillRect(hx+2,hy,1,1);c.fillRect(hx-1,hy+1,5,1);c.fillRect(hx,hy+2,3,1);c.fillRect(hx+1,hy+3,1,1)}}}
 paintArena();
 let cigs=[],crumbs=[],ap=[],grab=null,shake=0;
 const HX=AW-32,HY=48,GR=520,TS=.8;
@@ -800,7 +804,7 @@ acv.addEventListener('pointermove',e=>{if(!grab)return;const p=pt(e),n=performan
   if(!grab.moved&&Math.hypot(p.x-grab.sx,p.y-grab.sy)>3)grab.moved=true;
   if(grab.moved){const dt=Math.max(8,n-grab.lt)/1000;grab.vx=grab.vx*.4+(p.x-grab.lx)/dt*.6;grab.vy=grab.vy*.4+(p.y-grab.ly)/dt*.6;o.x=clamp(p.x+grab.dx,0,AW);o.y=clamp(p.y+grab.dy,0,FL);o.a+=clamp(grab.vx*.0006,-.08,.08);o.roll+=(p.x-grab.lx)/o.r}
   grab.lx=p.x;grab.ly=p.y;grab.lt=n});
-const up=()=>{if(!grab)return;const o=grab.o;o.held=false;acv.style.cursor='grab';
+const up=()=>{audio();if(!grab)return;const o=grab.o;o.held=false;acv.style.cursor='grab';
   if(grab.moved){o.vx=clamp(grab.vx,-420,420);o.vy=clamp(grab.vy,-420,420);o.va=o.vx*.02;o.thrown=true}else if(performance.now()-grab.t0<300)damage(o,'꾹!');grab=null};
 acv.addEventListener('pointerup',up);acv.addEventListener('pointercancel',up);
 acv.addEventListener('keydown',e=>{const o=cigs.find(c=>!c.frag);if(!o)return;
