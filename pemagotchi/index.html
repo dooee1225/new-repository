@@ -239,7 +239,7 @@ body.ilock{overflow:hidden}
         </div>
         <div class="devbar"><button class="btn" id="pv" type="button">10년 뒤 미리보기</button><button class="btn" id="rs" type="button">새 폐 입양</button></div>
         <div class="shells" id="shells" role="radiogroup" aria-label="기기 색깔"></div>
-        <p class="legend">쓰담은 기분을 올리고, 심호흡은 폐 색을 조금씩 되돌립니다(하루 8번까지). 담뿌볼 3분은 담배 생각도 넘기고 폐도 닦아 줍니다.</p>
+        <p class="legend">쓰담은 기분을 올리고, 심호흡은 폐 색을 조금씩 되돌립니다(하루 3번까지). 담뿌볼 3분은 담배 생각도 넘기고 폐도 닦아 줍니다.</p>
       </div>
       <div class="panel">
         <div class="away" id="away" hidden>
@@ -616,10 +616,11 @@ function smoke(n){if(Date.now()-(S.logAt||0)<20000)return;S.logAt=Date.now();con
   checkAway();save();renderPanel();renderCost()}
 function press(i){A.press[i]=.15}
 function pet(){audio();press(0);if(S.away){say('...아무도 없다',1500);return}S.mood=clamp(S.mood+(S.pers==='menhera'?9:6));A.pet=1.6;hearts(S.pers==='menhera'?5:3);say(pick(T('pet')));sfx('pet');save();renderPanel()}
+const BRMAX=3;
 function breathe(){audio();press(1);if(S.away||A.breath>0)return;A.breath=2.6;S.mood=clamp(S.mood+4);nextCough=performance.now()+20000;
-  const dk=new Date().toDateString();if(S.brDay!==dk){S.brDay=dk;S.brUsed=0}
-  const amt=Math.max(0,Math.min(3,24-S.brUsed,S.tar));A.brFrom=S.tar;S.tar=clamp(S.tar-amt);S.brUsed+=amt;A.brTo=S.tar;
-  say(amt>0?'흐읍... 후우 (깨끗함 +'+(Math.round(amt*10)/10)+')':S.tar>0?'후우... 오늘 심호흡 효과는 다 썼어':'흐읍... 후우',2600);sfx('breath');setTimeout(()=>sparks(8),1300);save();renderPanel()}
+  const dk=new Date().toDateString();if(S.brDay!==dk){S.brDay=dk;S.brN=0}S.brN=S.brN|0;
+  const amt=S.brN<BRMAX?Math.max(0,Math.min(3,S.tar)):0;A.brFrom=S.tar;S.tar=clamp(S.tar-amt);if(amt>0)S.brN++;A.brTo=S.tar;
+  say(amt>0?'흐읍... 후우 (깨끗함 +'+(Math.round(amt*10)/10)+', 오늘 '+(BRMAX-S.brN)+'번 남음)':S.tar>0?'후우... 오늘 심호흡 '+BRMAX+'번 다 했어':'흐읍... 후우',2600);sfx('breath');setTimeout(()=>sparks(8),1300);save();renderPanel()}
 function preview(){const wk=S.log.filter(e=>Date.now()-e.t<7*864e5).reduce((a,e)=>a+e.n,0)/7;A.preview=4.5;
   if(wk>0){A.pvTar=Math.min(97,70+wk*6);A.pvMood=15;say('하루 '+(Math.round(wk*10)/10)+'개비씩 10년이면 나는 이래...',4500)}else{A.pvTar=S.tar*.3;A.pvMood=95;say('안 피우면 10년 뒤엔 이만큼 깨끗해져!',4500)}}
 function adopt(){const keep={cost:S.cost,sound:S.sound,brand:S.brand,item:S.item,shell:S.shell,pers:S.pers,coin:S.coin,att:S.att};S=Object.assign(fresh(),keep);A.walk=null;A.preview=0;dp=[];$('nm').value=S.name;save();renderPanel();say(T('adopt'),3500)}
