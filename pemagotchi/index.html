@@ -417,11 +417,11 @@ const fc=n=>n<10?String(Math.floor(n*10)/10):Math.floor(n).toLocaleString('ko-KR
 
 /* ---------- state ---------- */
 let S;
-function fresh(){const n=Date.now();return{name:'폐순이',born:n,t:n,tar:0,mood:90,lastSmoke:0,log:[],away:null,brand:'ionia',smashed:0,cost:{d:10,y:5,m:0,p:4500},sound:true,item:'phone',mg:0.1,shell:'mint',pers:'basic',coin:0,att:{day:'',streak:0}}}
+function fresh(){const n=Date.now();return{name:'주성이',born:n,t:n,tar:0,mood:90,lastSmoke:0,log:[],away:null,brand:'ionia',smashed:0,cost:{d:10,y:5,m:0,p:4500},sound:true,item:'phone',mg:0.1,shell:'mint',pers:'basic',coin:0,att:{day:'',streak:0}}}
 function valid(d){return !!d&&typeof d.tar==='number'&&Array.isArray(d.log)&&!!d.cost}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const nm=()=>S.name||'폐순이';
+const nm=()=>S.name||'주성이';
 
 /* ---------- lung sprite ---------- */
 const LW=50,LH=40;
@@ -884,7 +884,7 @@ function start(data){
   advance((Date.now()-S.t)/36e5);S.t=Date.now();
   window.claude?.hot?.snapshot?.(()=>S);
   $('nm').value=S.name;
-  $('nm').addEventListener('input',e=>{S.name=e.target.value.trim().slice(0,8)||'폐순이';save();renderPanel()});
+  $('nm').addEventListener('input',e=>{S.name=e.target.value.trim().slice(0,8)||'주성이';save();renderPanel()});
   $('nm').addEventListener('change',()=>say(T('name')(nm())));
   if(typeof S.mg!=='number')S.mg=0.1;if(!TALK[S.pers])S.pers='basic';if(typeof S.coin!=='number')S.coin=0;if(!S.att)S.att={day:'',streak:0};
   $('pers').innerHTML=PERS.map(p=>`<label class="chip"><input type="radio" name="pers" value="${p.id}"${p.id===S.pers?' checked':''}>${p.name}</label>`).join('');
