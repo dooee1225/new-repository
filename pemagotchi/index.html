@@ -101,6 +101,17 @@ h1{font-size:clamp(48px,8vw,72px)}
 .mgnote .ex{color:var(--soft)}
 .mgnote.hi{border-color:#d92b2b;box-shadow:3px 3px 0 #d92b2b}
 .mgnote.hi b{color:light-dark(#b81f1f,#ff8a8a)}
+.mgnote.mid{border-color:#ff8a1f;box-shadow:3px 3px 0 #ff8a1f}
+.mgnote.mid b{color:light-dark(#b85200,#ffb066)}
+.pers{display:grid;gap:6px}
+.pers>span{color:var(--soft)}
+.pers .chip:has(input[value=menhera]:checked){background:#ff5c9a;color:#fff}
+.pdesc{color:var(--soft)}
+.coin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;border:3px solid var(--edge);background:var(--btn)}
+.coin .cv{display:inline-flex;align-items:center;gap:8px;font:700 22px/1 Galmuri11,sans-serif}
+.coin .ci{width:18px;height:18px;border-radius:50%;background:var(--gold);border:3px solid var(--edge);box-shadow:inset -3px -3px 0 #e0a800;flex:none}
+.coin .btn{margin-left:auto}
+.csub{color:var(--soft);flex-basis:100%}
 .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .step button:disabled{opacity:.35;cursor:default}
 .logs{list-style:none;margin:0;padding:0;display:grid}
@@ -237,6 +248,8 @@ body.ilock{overflow:hidden}
           <div class="row"><a class="btn hot" href="#ball">담뿌볼 3분 하고 데려오기</a><button class="btn" id="rs2" type="button">새 폐 입양</button></div>
         </div>
         <div class="who"><label for="nm">폐 이름</label><input id="nm" maxlength="8" autocomplete="off" spellcheck="false"><span class="age" id="age">D+1</span></div>
+        <div class="pers"><span>성격</span><div class="chips" id="pers" role="radiogroup" aria-label="폐 성격"></div><p class="pdesc" id="pdesc"></p></div>
+        <div class="coin"><span class="cv"><i class="ci" aria-hidden="true"></i><span>코인</span><b id="coin">0</b></span><button class="btn" id="attBtn" type="button">출석 체크 +10</button><p class="csub" id="cSub"></p></div>
         <div class="mts" id="mts"></div>
         <p id="stat"></p>
         <div class="quit" id="quit">
@@ -355,7 +368,8 @@ const MG=[
   {v:3,ex:'레종 블루, 메비우스 윈드블루'},
   {v:5,ex:'에쎄 센스 5, 에쎄 체인지 카페',k:1.3},
   {v:6,ex:'말보로 골드, 던힐 6mg, 메비우스 스카이블루',k:1.5},
-  {v:8,ex:'말보로 레드, 메비우스 오리지널, 카멜 필터',k:2}];
+  {v:8,lab:'8mg 이상',ex:'말보로 레드, 메비우스 오리지널, 카멜 필터',k:2}];
+const mgLab=v=>((MG.find(x=>x.v===v)||{}).lab)||Number(v)+'mg';
 const tarPer=mg=>TP*((MG.find(x=>x.v===mg)||{}).k||1);
 const LOWMSG='순한 맛도 똑같이 시커메집니다. 저타르 담배는 더 깊고 자주 빨게 되어 덜 해롭지 않습니다.';
 const HIMSG='고타르 담배는 한 개비마다 폐에 쌓이는 타르가 더 많습니다. 타르 속 발암물질이 기관지 섬모를 망가뜨려 기침과 가래가 늘고, 폐암, 후두암, 만성폐쇄성폐질환(COPD) 위험이 커집니다.';
@@ -376,7 +390,7 @@ const fc=n=>n<10?String(Math.floor(n*10)/10):Math.floor(n).toLocaleString('ko-KR
 
 /* ---------- state ---------- */
 let S;
-function fresh(){const n=Date.now();return{name:'폐순이',born:n,t:n,tar:0,mood:90,lastSmoke:0,log:[],away:null,brand:'ionia',smashed:0,cost:{d:10,y:5,m:0,p:4500},sound:true,item:'phone',mg:0.1,shell:'mint'}}
+function fresh(){const n=Date.now();return{name:'폐순이',born:n,t:n,tar:0,mood:90,lastSmoke:0,log:[],away:null,brand:'ionia',smashed:0,cost:{d:10,y:5,m:0,p:4500},sound:true,item:'phone',mg:0.1,shell:'mint',pers:'basic',coin:0,att:{day:'',streak:0}}}
 function valid(d){return !!d&&typeof d.tar==='number'&&Array.isArray(d.log)&&!!d.cost}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -516,6 +530,20 @@ const bub=$('bub');let bubT=0,nextChat=performance.now()+6000,nextCough=performa
 function say(txt,ms=2400){bub.textContent=txt;bub.classList.add('on');bubT=performance.now()+ms}
 const CHAT=[['숨 쉬기 좋다~','오늘 공기 맛있어','나 핑크 유지 중!','산책 가고 싶다'],['음, 괜찮아','물 한 잔 어때?','조금 칙칙해진 것 같아'],['목이 칼칼해','환기 좀 해 줘','나 회색 됐어?'],['어지러워...','콜록... 괜찮... 콜록','숨이 짧아졌어'],['가방 어디 뒀더라','나 진짜 간다?','...']];
 const LONELY=['나 심심해','오늘 나 본 적 있어?','쓰다듬어 줘...'];
+/* 성격: basic = 원래 말투, menhera = 집착·서운함 많은 말투 (멘헤라는 기분이 1.5배 빨리 떨어지고 쓰담 효과가 큼) */
+const PERS=[{id:'basic',name:'기본',desc:'원래 폐순이 그대로입니다.'},{id:'menhera',name:'멘헤라',desc:'관심을 엄청 원합니다. 기분이 1.5배 빨리 떨어지지만 쓰다듬으면 더 크게 기뻐합니다.'}];
+const TALK={
+  basic:{chat:CHAT,lonely:LONELY,pet:['헤헤','간지러워!','더 해 줘','좋아~'],smoke:['으악 연기!','왜 또...','콜록! 숨 막혀','나 방금 회색 됐어'],cough:['콜록!','쿨럭','켁켁','콜록콜록'],
+    hello:['왔어? 보고 싶었어','오늘도 숨 잘 쉬자'],first:n=>'안녕! 나는 '+n+'. 이름 바꿔도 돼',adopt:'안녕! 이름 지어 줘',name:n=>'내 이름은 '+n+'!',back:'...다시 잘해 줘',quit:'금연 D+1! 같이 해 보자',
+    cheer:['신난다!','와아아','폴짝!','숨 쉬어진다!'],smash:['시원해!','더! 더!','폐 뻥 뚫려','좋아 좋아','빠자작 최고'],att:'출석 고마워!',
+    tar:'숨이 막혀서 더는 못 있겠어. 공기 좋은 데 가서 살래. 찾지 마.',lone:'나한테 관심도 없잖아. 혼자 바람 좀 쐬고 올게. 찾지 마.',sulk:' 오래 혼자 둬서 삐졌어요. 쓰다듬어 주세요.'},
+  menhera:{chat:[['오늘도 나만 봐 줄 거지?','나 없으면 안 되지? 그치?','숨 쉴 때마다 네 생각해','우리 평생 같이 숨 쉬자♡'],['요즘 나한테 좀 소홀한 것 같아','나 칙칙해져도 좋아해 줄 거야?','어디 갔다 왔어? 냄새나...'],['또 걔(담배) 만났지?','담배가 나보다 좋아?','나 회색 된 거 다 너 때문이야'],['나 이렇게 아픈데 아무렇지 않아?','콜록... 이래도 또 피울 거야?','숨 막혀... 근데 신경 쓰지 마'],['나 진짜 나간다? 잡을 거지?','짐 다 쌌어. 말리면 안 갈게','마지막으로 물어볼게. 나야 담배야?']],
+    lonely:['왜 답장 안 해?','읽씹하는 거 다 알아','나 버린 거야...?','1분만 나 봐 주면 안 돼?'],pet:['더... 멈추지 마','이 손 나만 만져야 돼','헤헤 이제 안 놔줄 거야','오늘은 나만 쓰다듬어'],
+    smoke:['또 걔 만났어?!','나보다 담배가 좋구나...','방금 그거 바람이야','흑... 너 때문에 숨 막혀'],cough:['콜록... 걱정돼?','쿨럭 (나 좀 봐)','켁... 나 아파','콜록콜록 왜 안 달려와?'],
+    hello:['어디 있었어? 계속 기다렸어','왔어? 다른 폐 만난 거 아니지?'],first:n=>'안녕... 나는 '+n+'. 이제 너밖에 없어',adopt:'안녕... 날 고른 거 후회 안 하게 해 줘',name:n=>n+'... 네가 지어 준 이름이니까 평생 쓸게',back:'...다신 나 두고 가지 마',quit:'약속했다? 이제 나만 보는 거야',
+    cheer:['나 보고 있지?!','같이 노니까 좋아','폴짝! 봤어?','너랑이면 숨 쉬어져'],smash:['그래, 걔 다 부숴!','다시는 걔 만나지 마','속 시원해!','나만 남았다♡'],att:'오늘도 와 줬네... 내일도 와야 돼.',
+    tar:'숨 막혀서 나갈게. 근데 찾으러 와. 3분 안에 안 오면 진짜 끝이야.',lone:'내가 없어도 아무렇지 않지? 그래서 나갔어. ...그래도 찾아 줘.',sulk:' 혼자 둬서 서운함이 폭발 직전이에요. 당장 쓰다듬어 주세요.'}};
+const T=k=>{const v=(TALK[S.pers]||TALK.basic)[k];return v===undefined?TALK.basic[k]:v};
 
 /* ---------- sound ---------- */
 let AC=null;
@@ -540,13 +568,22 @@ function renderQuit(){const q=S.quit||{},on=!!q.start;$('quit').classList.toggle
   $('qSub').textContent=dur(el)+'째 금연 중'+(save>=1?' · 아낀 돈 약 '+won(save):'')+(q.best>d?' · 최고 기록 D+'+q.best:'');
   const nx=QM.find(m=>ed<m[0]),last=[...QM].reverse().find(m=>ed>=m[0]);
   $('qNext').textContent=nx?'금연 '+nx[1]+' 후: '+nx[2]+' ('+dur((nx[0]-ed)*864e5)+' 남음)':last?last[1]+' 지남: '+last[2]:''}
-function renderLive(){renderQuit();
+const dayKey=t=>new Date(t).toDateString();
+function addCoin(n,msg){if(n<=0)return;S.coin=(S.coin|0)+n;save();renderCoin();if(msg&&!S.away){sparks(6);say(msg+' 코인 +'+n,3200)}}
+function renderCoin(){$('coin').textContent=(S.coin|0).toLocaleString('ko-KR');const a=S.att||{},done=a.day===dayKey(Date.now()),b=$('attBtn');
+  b.disabled=done;b.textContent=done?'오늘 출석 완료':'출석 체크 +10';
+  $('cSub').textContent=(a.streak?a.streak+'일 연속 출석 · ':'')+'출석 +10 (7일 연속마다 +30) · 금연 하루 채울 때마다 +20 (7일마다 +50)'}
+function attend(){const a=S.att||(S.att={day:'',streak:0}),k=dayKey(Date.now());if(a.day===k)return;
+  a.streak=a.day===dayKey(Date.now()-864e5)?(a.streak|0)+1:1;a.day=k;addCoin(10+(a.streak%7===0?30:0),T('att')+(a.streak%7===0?' 7일 연속 보너스!':''));sfx('win')}
+function payQuit(){const q=S.quit;if(!q||!q.start)return;const d=Math.floor((today0()-new Date(q.start).setHours(0,0,0,0))/864e5)+1;if(!q.paid)q.paid=1;if(d<=q.paid)return;
+  let n=0;for(let i=q.paid+1;i<=d;i++)n+=20+(i%7===0?50:0);q.paid=d;addCoin(n,'금연 D+'+d+' 달성!')}
+function renderLive(){renderQuit();payQuit();
   const away=!!S.away,clean=100-S.tar,risk=away?100:Math.max(S.tar,100-S.mood);
   const rl=away?'가출함':risk<50?'안전':risk<75?'짐 싸는 중':risk<90?'현관 앞':'문고리 잡음';
   const rows=[['깨끗함',clean,clean>60?'#ff8fb0':clean>30?'#a8949b':'#3d3337',Math.round(clean)+'%'],['기분',S.mood,'#ffcf4a',Math.round(S.mood)+'%'],['가출 위험',risk,risk<50?'#5cc6a6':risk<80?'#ff9a3d':'#ff3d3d',rl]];
   $('mts').innerHTML=rows.map(([l,v,c,txt])=>`<div class="mt"><span>${l}</span><div class="seg" role="meter" aria-label="${l}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v)}">${Array.from({length:10},(_,i)=>`<i${i<Math.ceil(v/10)?` style="background:${c}"`:''}></i>`).join('')}</div><b>${txt}</b></div>`).join('');
   const st=stageOf(S.tar,S.mood);
-  $('stat').textContent=away?'집에 없어요. 남긴 편지를 읽어 보세요. 폐가 없어도 연기는 몸으로 들어가요.':STAT[st]+(S.mood<35?' 오래 혼자 둬서 삐졌어요. 쓰다듬어 주세요.':'');
+  $('stat').textContent=away?'집에 없어요. 남긴 편지를 읽어 보세요. 폐가 없어도 연기는 몸으로 들어가요.':STAT[st]+(S.mood<35?T('sulk'):'');
   const t0=today0(),tc=S.log.filter(e=>e.t>=t0).reduce((a,e)=>a+e.n,0),all=S.log.reduce((a,e)=>a+e.n,0);
   $('fLast').textContent=rel(S.lastSmoke);$('fToday').textContent=tc+'개비';$('fAll').textContent=all.toLocaleString('ko-KR')+'개비';
   const days=Math.floor((t0-new Date(S.born).setHours(0,0,0,0))/864e5)+1;$('age').textContent='D+'+days;
@@ -556,36 +593,36 @@ function logCd(){const left=Math.min(20,Math.ceil((20000-(Date.now()-(S.logAt||0
 function renderPanel(){
   renderLive();logCd();const away=!!S.away;
   $('away').hidden=!away;
-  if(away)$('letter').textContent=nm()+'의 편지: '+(S.away.r=='tar'?'숨이 막혀서 더는 못 있겠어. 공기 좋은 데 가서 살래. 찾지 마.':'나한테 관심도 없잖아. 친구네 가 있을게. 찾지 마.');
+  if(away)$('letter').textContent=nm()+'의 편지: '+(S.away.r=='tar'?T('tar'):T('lone'));
   const L=S.log.slice(0,5);
-  $('logs').innerHTML=L.length?L.map(e=>`<li><span>${when(e.t)}</span><span>${e.mg!=null?'타르 '+Number(e.mg)+'mg':bname(e.b)} ${Number(e.n)}개비</span></li>`).join('')+(S.log.length>5?`<li class="empty">이전 기록 ${S.log.length-5}개 더 있어요.</li>`:''):'<li class="empty">아직 기록이 없어요. 피웠다면 솔직하게 적어 주세요. 폐는 다 알아요.</li>';
+  $('logs').innerHTML=L.length?L.map(e=>`<li><span>${when(e.t)}</span><span>${e.mg!=null?'타르 '+mgLab(Number(e.mg)):bname(e.b)} ${Number(e.n)}개비</span></li>`).join('')+(S.log.length>5?`<li class="empty">이전 기록 ${S.log.length-5}개 더 있어요.</li>`:''):'<li class="empty">아직 기록이 없어요. 피웠다면 솔직하게 적어 주세요. 폐는 다 알아요.</li>';
 }
 function shellChips(){$('shells').innerHTML=SHELLS.map(t=>`<label class="sw" title="${t.name}"><input type="radio" name="shell" value="${t.id}" aria-label="기기 색깔 ${t.name}"${t.id===shTh().id?' checked':''}><i style="background:${t.base}"></i></label>`).join('')}
 function brandChips(id,name){$(id).innerHTML=BR.map(b=>`<label class="chip"><input type="radio" name="${name}" value="${b.id}"${b.id===S.brand?' checked':''}><span class="pack" style="background:linear-gradient(${b.pack[0]} 55%,${b.pack[1]} 55%)"></span>${b.name}</label>`).join('');
   $(id).addEventListener('change',e=>{S.brand=e.target.value;syncBrands();save()})}
-function mgChips(){$('mg1').innerHTML=MG.map(m=>`<label class="chip"><input type="radio" name="mg" value="${m.v}"${m.v===S.mg?' checked':''}>${m.v}mg</label>`).join('');
+function mgChips(){$('mg1').innerHTML=MG.map(m=>`<label class="chip"><input type="radio" name="mg" value="${m.v}"${m.v===S.mg?' checked':''}>${mgLab(m.v)}</label>`).join('');
   $('mg1').addEventListener('change',e=>{S.mg=parseFloat(e.target.value);save();mgNote()});mgNote()}
-function mgNote(){const m=MG.find(x=>x.v===S.mg)||MG[0],hi=m.v>=5,el=$('mgNote');el.className='mgnote'+(hi?' hi':'');
-  el.innerHTML=`<b>타르 ${m.v}mg ${hi?'고타르, 폐가 '+m.k+'배 빨리 까매집니다':'저타르'}</b><span class="ex">${m.ex} 등</span><span>${hi?HIMSG:LOWMSG}</span>`}
+function mgNote(){const m=MG.find(x=>x.v===S.mg)||MG[0],hi=m.v>=5,el=$('mgNote');el.className='mgnote'+(hi?' hi':m.v===3?' mid':'');
+  el.innerHTML=`<b>타르 ${mgLab(m.v)} ${hi?'고타르, 폐가 '+m.k+'배 빨리 까매집니다':'저타르'}</b><span class="ex">${m.ex} 등</span><span>${hi?HIMSG:LOWMSG}</span>`}
 function syncBrands(){document.querySelectorAll('#br2 input').forEach(i=>i.checked=i.value===S.brand);const b=BR.find(x=>x.id===S.brand)||BR[0];cigs.forEach(o=>{if(!o.frag)setBrand(o,b)})}
 function leave(r){if(S.away)return;S.away={r,t:Date.now()};A.walk={t:0,dir:1};bub.classList.remove('on');save();renderPanel()}
-function comeBack(){S.away=null;S.tar=Math.min(S.tar,80);S.mood=Math.max(S.mood,55);A.walk={t:0,dir:-1};setTimeout(()=>say('...다시 잘해 줘',3000),3300)}
+function comeBack(){S.away=null;S.tar=Math.min(S.tar,80);S.mood=Math.max(S.mood,55);A.walk={t:0,dir:-1};setTimeout(()=>say(T('back'),3000),3300)}
 function checkAway(){if(S.away)return;if(S.tar>=100)leave('tar');else if(S.mood<=0)leave('lonely')}
-function advance(h){if(h<=0||S.away)return;S.mood=clamp(S.mood-2.4*h);const since=S.lastSmoke?(Date.now()-S.lastSmoke)/36e5:1e9;if(since>6)S.tar=clamp(S.tar-.6*h);checkAway()}
+function advance(h){if(h<=0||S.away)return;S.mood=clamp(S.mood-2.4*h*(S.pers==='menhera'?1.5:1));const since=S.lastSmoke?(Date.now()-S.lastSmoke)/36e5:1e9;if(since>6)S.tar=clamp(S.tar-.6*h);checkAway()}
 let cnt=1;
 function setCnt(n){cnt=clamp(n,1,3);$('cnt').textContent=cnt+'개비';$('mn').disabled=cnt<=1;$('pl').disabled=cnt>=3}
 function smoke(n){if(Date.now()-(S.logAt||0)<20000)return;S.logAt=Date.now();const add=tarPer(S.mg)*n,md=MP*n;S.tar=clamp(S.tar+add);S.mood=clamp(S.mood-md);if(S.quit&&S.quit.start){const qd=Math.floor((today0()-new Date(S.quit.start).setHours(0,0,0,0))/864e5)+1;S.quit.best=Math.max(S.quit.best||0,qd);S.quit.start=null}S.lastSmoke=Date.now();S.log.unshift({id:Date.now(),t:Date.now(),mg:S.mg,n,tar:add,md});if(S.log.length>300)S.log.length=300;
-  if(!S.away){A.cough=.9;puff(12);say(pick(['으악 연기!','왜 또...','콜록! 숨 막혀','나 방금 회색 됐어']));sfx('cough')}
+  if(!S.away){A.cough=.9;puff(12);say(pick(T('smoke')));sfx('cough')}
   checkAway();save();renderPanel();renderCost()}
 function press(i){A.press[i]=.15}
-function pet(){audio();press(0);if(S.away){say('...아무도 없다',1500);return}S.mood=clamp(S.mood+6);A.pet=1.6;hearts(3);say(pick(['헤헤','간지러워!','더 해 줘','좋아~']));sfx('pet');save();renderPanel()}
+function pet(){audio();press(0);if(S.away){say('...아무도 없다',1500);return}S.mood=clamp(S.mood+(S.pers==='menhera'?9:6));A.pet=1.6;hearts(S.pers==='menhera'?5:3);say(pick(T('pet')));sfx('pet');save();renderPanel()}
 function breathe(){audio();press(1);if(S.away||A.breath>0)return;A.breath=2.6;S.mood=clamp(S.mood+4);nextCough=performance.now()+20000;
   const dk=new Date().toDateString();if(S.brDay!==dk){S.brDay=dk;S.brUsed=0}
   const amt=Math.max(0,Math.min(3,24-S.brUsed,S.tar));A.brFrom=S.tar;S.tar=clamp(S.tar-amt);S.brUsed+=amt;A.brTo=S.tar;
   say(amt>0?'흐읍... 후우 (깨끗함 +'+(Math.round(amt*10)/10)+')':S.tar>0?'후우... 오늘 심호흡 효과는 다 썼어':'흐읍... 후우',2600);sfx('breath');setTimeout(()=>sparks(8),1300);save();renderPanel()}
 function preview(){const wk=S.log.filter(e=>Date.now()-e.t<7*864e5).reduce((a,e)=>a+e.n,0)/7;A.preview=4.5;
   if(wk>0){A.pvTar=Math.min(97,70+wk*6);A.pvMood=15;say('하루 '+(Math.round(wk*10)/10)+'개비씩 10년이면 나는 이래...',4500)}else{A.pvTar=S.tar*.3;A.pvMood=95;say('안 피우면 10년 뒤엔 이만큼 깨끗해져!',4500)}}
-function adopt(){const keep={cost:S.cost,sound:S.sound,brand:S.brand,item:S.item,shell:S.shell};S=Object.assign(fresh(),keep);A.walk=null;A.preview=0;dp=[];$('nm').value=S.name;save();renderPanel();say('안녕! 이름 지어 줘',3500)}
+function adopt(){const keep={cost:S.cost,sound:S.sound,brand:S.brand,item:S.item,shell:S.shell,pers:S.pers,coin:S.coin,att:S.att};S=Object.assign(fresh(),keep);A.walk=null;A.preview=0;dp=[];$('nm').value=S.name;save();renderPanel();say(T('adopt'),3500)}
 function armed(btn,label,fn){let until=0;btn.addEventListener('click',()=>{if(Date.now()<until){until=0;btn.textContent=label;fn()}else{until=Date.now()+3000;btn.textContent='한 번 더 누르면 초기화';setTimeout(()=>{if(Date.now()>=until)btn.textContent=label},3100)}})}
 
 /* ---------- cost ---------- */
@@ -664,7 +701,7 @@ function stepRunner(now,dt){const R=RN;if(RM){R.x=HX;R.y=HY;R.mode='home';R.air=
     else if(ny>=FL)land(R,FL);else R.y=ny;return}
   if(R.mode=='home'){R.x=HX;R.y=HY;return}
   R.wait-=dt;if(R.wait>0)return;
-  if(R.hops>0){R.hops--;launch(R,-rnd(150,185),clamp((R.tx-R.x)/.7,-90,90)+rnd(-30,30),false);if(!abT&&Math.random()<.35)cheerSay(pick(['신난다!','와아아','폴짝!','숨 쉬어진다!']))}
+  if(R.hops>0){R.hops--;launch(R,-rnd(150,185),clamp((R.tx-R.x)/.7,-90,90)+rnd(-30,30),false);if(!abT&&Math.random()<.35)cheerSay(pick(T('cheer')))}
   else{R.mode='back';launch(R,-306,(HX-R.x)/.83,false)}}
 function drawRunner(now){
   const R=RN,C=lcol(S.tar),home=R.mode=='home'&&!R.air;
@@ -722,7 +759,7 @@ function smash(o){
   crumb(o,40);
   const now=performance.now();G.combo=now-G.last<3500?G.combo+1:1;G.last=now;G.n++;S.smashed=(S.smashed||0)+1;
   popTxt(o.x,o.y-10,G.combo>1?'빠자작! x'+G.combo:'빠자작!');shake=RM?0:.25;sfx('smash');
-  A.cheer=1.2;cheerSay(pick(['시원해!','더! 더!','폐 뻥 뚫려','좋아 좋아','빠자작 최고']));
+  A.cheer=1.2;cheerSay(pick(T('smash')));
   if(!S.away){S.mood=clamp(S.mood+1.5);S.tar=clamp(S.tar-.3)}
   celebrate(o.x);for(let k=0;k<4;k++)ap.push({k:'h',x:RN.x+rnd(-16,12),y:RN.y-44+rnd(-4,4),vx:rnd(-10,10),vy:rnd(-22,-12),l:0,m:1.2});
   $('sN').textContent=G.n+'개비';$('cN').textContent=G.combo;
@@ -772,8 +809,8 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{vis[e.target.dataset.v]=e.i
 let last=performance.now(),acc=0,ticks=0;
 function tick(){const n=Date.now();advance((n-S.t)/36e5);S.t=n;const now=performance.now();
   if(!S.away&&!A.walk&&A.preview<=0){
-    if(S.tar>20&&now>nextCough){A.cough=.8;puff(6);say(pick(['콜록!','쿨럭','켁켁','콜록콜록']),1400);nextCough=now+(25000-(S.tar-20)/80*21000)*rnd(.6,1.4)}
-    else if(now>nextChat&&!bubT){say(S.mood<35?pick(LONELY):pick(CHAT[stageOf(S.tar,S.mood)]));nextChat=now+rnd(9000,16000)}
+    if(S.tar>20&&now>nextCough){A.cough=.8;puff(6);say(pick(T('cough')),1400);nextCough=now+(25000-(S.tar-20)/80*21000)*rnd(.6,1.4)}
+    else if(now>nextChat&&!bubT){say(S.mood<35?pick(T('lonely')):pick(T('chat')[stageOf(S.tar,S.mood)]));nextChat=now+rnd(9000,16000)}
     if(S.tar>55&&!RM&&Math.random()<.5)puff(1,LX+rnd(12,38),LY+rnd(14,20))}
   if(++ticks%10==0)save();renderLive();logCd()}
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -794,9 +831,13 @@ function start(data){
   window.claude?.hot?.snapshot?.(()=>S);
   $('nm').value=S.name;
   $('nm').addEventListener('input',e=>{S.name=e.target.value.trim().slice(0,8)||'폐순이';save();renderPanel()});
-  $('nm').addEventListener('change',()=>say('내 이름은 '+nm()+'!'));
-  if(typeof S.mg!=='number')S.mg=0.1;mgChips();brandChips('br2','b2');setCnt(1);shellChips();
-  $('qBtn').onclick=()=>{S.quit=Object.assign(S.quit||{},{start:Date.now()});save();renderLive();if(!S.away){hearts(4);sfx('pet');say('금연 D+1! 같이 해 보자',3500)}};
+  $('nm').addEventListener('change',()=>say(T('name')(nm())));
+  if(typeof S.mg!=='number')S.mg=0.1;if(!TALK[S.pers])S.pers='basic';if(typeof S.coin!=='number')S.coin=0;if(!S.att)S.att={day:'',streak:0};
+  $('pers').innerHTML=PERS.map(p=>`<label class="chip"><input type="radio" name="pers" value="${p.id}"${p.id===S.pers?' checked':''}>${p.name}</label>`).join('');
+  const pd=()=>$('pdesc').textContent=(PERS.find(p=>p.id===S.pers)||PERS[0]).desc;pd();
+  $('pers').addEventListener('change',e=>{S.pers=e.target.value;pd();save();renderPanel();if(!S.away){sfx('pet');say(S.pers==='menhera'?'이제부터 나만 봐야 돼...♡':'다시 평소의 나로 돌아왔어',3000)}});
+  $('attBtn').onclick=()=>{audio();attend()};renderCoin();mgChips();brandChips('br2','b2');setCnt(1);shellChips();
+  $('qBtn').onclick=()=>{S.quit=Object.assign(S.quit||{},{start:Date.now(),paid:1});save();renderLive();if(!S.away){hearts(4);sfx('pet');say(T('quit'),3500)}};
   $('shells').addEventListener('change',e=>{if(e.target.name!=='shell')return;S.shell=e.target.value;SH=null;save();sfx('pet')});
   $('mn').onclick=()=>setCnt(cnt-1);$('pl').onclick=()=>setCnt(cnt+1);
   $('logF').addEventListener('submit',e=>{e.preventDefault();audio();smoke(cnt);setCnt(1)});
@@ -814,7 +855,7 @@ function start(data){
   const o=newCig(118,FL-6);o.a=.12;o.va=0;o.vx=0;o.hp=3;o.cr.push({u:34,s:5});cigs.push(o);
   for(let i=0;i<26;i++)crumbs.push({x:rnd(40,200),y:FL+rnd(1,6),vx:0,vy:0,l:0,m:60,c:pick(['#8a5a2b','#6b4220','#a8723a','#ffffff'])});
   renderPanel();renderCost();save();
-  if(S.away)A.walk=null;else say(first?'안녕! 나는 '+nm()+'. 이름 바꿔도 돼':pick(['왔어? 보고 싶었어','오늘도 숨 잘 쉬자']),3500);
+  if(S.away)A.walk=null;else say(first?T('first')(nm()):pick(T('hello')),3500);
   requestAnimationFrame(loop)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
