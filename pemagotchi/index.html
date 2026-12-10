@@ -492,15 +492,26 @@ function curFace(stage){
   if(A.breath>0)return A.breath>1.3?{e:'blink',m:'small',b:1}:FACES[0];
   if(A.pet>0)return FACES[0];
   const f=FACES[stage];return A.blink>0&&stage<4?{...f,e:'blink'}:f}
+/* 화면 배경: 기본은 연두 LCD, 멘헤라는 어두운 보라 + 흐릿한 분홍 빛 */
+const LCD={basic:{bg:['#dcefcf','#b3a9ad'],dot:'rgba(20,40,20,.06)',gr:['#a7d48c','#8a8285'],ln:['#6fae58','#6a6265']},
+  menhera:{bg:['#3a2942','#231f24'],dot:'rgba(255,120,190,.08)',gr:['#291c30','#1a161a'],ln:['#8a3f72','#4a3a44'],gloom:1}};
+const lcdPal=()=>LCD[S.pers]||LCD.basic;
+const BHEART=[[0,0],[1,0],[3,0],[4,0],[0,1],[2,1],[4,1],[1,2],[3,2],[2,3]];
+function gloom(t){
+  for(let y=0;y<LCH;y++){const a=Math.min(1,Math.min(y,LCH-1-y)/6);if(a<1){dc.fillStyle=`rgba(10,4,14,${(1-a)*.35})`;dc.fillRect(X0,Y0+y,LCW,1)}}
+  for(let x=0;x<6;x++){const a=(6-x)/6*.3;dc.fillStyle=`rgba(10,4,14,${a})`;dc.fillRect(X0+x,Y0,1,LCH);dc.fillRect(X0+LCW-1-x,Y0,1,LCH)}
+  dc.fillStyle='rgba(255,92,154,.55)';BHEART.forEach(([a,b])=>dc.fillRect(X0+5+a,Y0+5+b,1,1));
+  for(let i=0;i<5;i++){const yy=(t*6+i*11)%LCH,xx=X0+8+((i*23)%(LCW-16));dc.fillStyle='rgba(200,150,220,.22)';dc.fillRect(xx,Y0+yy|0,1,2)}}
 function drawDev(t,dt){
   dc.clearRect(0,0,120,140);if(!SH){SH=mkShell();const T=shTh();dcv.parentNode.style.setProperty('--sl',T.id==='black'?'#f4f4f8':T.line)}dc.drawImage(SH,0,0);
   A.press.forEach((p,i)=>{if(p>0)btnPx(dc,BX[i],110,1)});
   const pv=A.preview>0,tar=pv?A.pvTar:A.breath>0?(A.breath>1.3?A.brFrom:A.brTo+(A.brFrom-A.brTo)*(A.breath/1.3)):S.tar,mood=pv?A.pvMood:S.mood,stage=stageOf(tar,mood),hz=tar/100*.7;
   dc.save();dc.beginPath();dc.rect(X0,Y0,LCW,LCH);dc.clip();
-  dc.fillStyle=mix('#dcefcf','#b3a9ad',hz);dc.fillRect(X0,Y0,LCW,LCH);
-  dc.fillStyle='rgba(20,40,20,.06)';for(let y=Y0+1;y<Y0+LCH;y+=3)for(let x=X0+1;x<X0+LCW;x+=3)dc.fillRect(x,y,1,1);
-  dc.fillStyle=mix('#a7d48c','#8a8285',hz);dc.fillRect(X0,GY,LCW,5);
-  dc.fillStyle=mix('#6fae58','#6a6265',hz);dc.fillRect(X0,GY,LCW,1);
+  const P=lcdPal();dc.fillStyle=mix(P.bg[0],P.bg[1],hz);dc.fillRect(X0,Y0,LCW,LCH);
+  dc.fillStyle=P.dot;for(let y=Y0+1;y<Y0+LCH;y+=3)for(let x=X0+1;x<X0+LCW;x+=3)dc.fillRect(x,y,1,1);
+  if(P.gloom)gloom(t);
+  dc.fillStyle=mix(P.gr[0],P.gr[1],hz);dc.fillRect(X0,GY,LCW,5);
+  dc.fillStyle=mix(P.ln[0],P.ln[1],hz);dc.fillRect(X0,GY,LCW,1);
   for(const gx of[3,10,57,64]){dc.fillRect(X0+gx,GY-1,1,1);dc.fillRect(X0+gx+1,GY-2,1,1);dc.fillRect(X0+gx+2,GY-1,1,1)}
   let ox=0,oy=0,inf=0,f;
   if(A.walk){const w=A.walk,k=Math.min(1,w.t/3.2);ox=w.dir>0?Math.round(k*64):Math.round((1-k)*-64);oy=Math.floor(w.t*8)%2?-1:0;f=w.dir>0?{e:'meh',m:'rot',sweat:1}:FACES[1]}
@@ -516,7 +527,7 @@ function drawDev(t,dt){
       for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const d=Math.hypot(x,y);if(d<=4.2){dc.fillStyle=d>3.3?'#2a1520':(hash(x+9,y+9)<.2?'#ffffff':'#e2463b');dc.fillRect(bx+50+x,by+7+y,1,1)}}}
     if(stage==4&&!A.walk){for(let i=0;i<2;i++){const fx=LX+25+Math.cos(t*3+i*3)*21,fy=LY+9+Math.sin(t*5+i*2)*6;dc.fillStyle='#141012';dc.fillRect(fx|0,fy|0,2,1);dc.fillStyle=Math.floor(t*20)%2?'#ffffff':'#c9c2c4';dc.fillRect((fx|0)+(i?1:0),(fy|0)-1,1,1)}}
   }else{
-    envelope(dc,X0+29,GY-9);dc.fillStyle=mix('#6fae58','#6a6265',hz);for(let i=0;i<4;i++)dc.fillRect(X0+46+i*6,GY+2+(i%2),2,1);
+    envelope(dc,X0+29,GY-9);dc.fillStyle=mix(P.ln[0],P.ln[1],hz);for(let i=0;i<4;i++)dc.fillRect(X0+46+i*6,GY+2+(i%2),2,1);
   }
   drawParts(dc,dp,dt);
   dc.restore();
