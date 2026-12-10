@@ -125,7 +125,7 @@ h1{font-size:clamp(48px,8vw,72px)}
 #cost .btn{border-color:#000;box-shadow:3px 3px 0 #000;background:var(--sm);color:#1d191c}
 #cost .btn.hot{background:var(--ember)}
 .ctitle{display:grid;gap:10px;margin-bottom:26px}
-#cost h2{font-size:36px;color:var(--ember)}
+#cost h2{font-size:36px;color:var(--ember);word-break:keep-all;text-wrap:balance}
 .find{font:700 clamp(28px,4.6vw,48px)/1.15 Galmuri11,sans-serif;color:#fff;text-wrap:balance}
 .find2{font-size:clamp(15px,2.2vw,24px);font-family:Galmuri11,sans-serif;color:var(--ash)}
 .cgrid{display:grid;gap:26px}
@@ -218,7 +218,7 @@ body.ilock{overflow:hidden}
 </div>
 <nav class="top" aria-label="사이트 메뉴">
   <a class="logo" href="#lung"><canvas id="navCv" width="50" height="40" aria-hidden="true"></canvas>폐마고치</a>
-  <div class="nav"><a href="#lung">내 폐 키우기</a><a href="#cost">담배값 환생</a><a href="#ball">담뿌볼</a></div>
+  <div class="nav"><a href="#lung">내 폐 키우기</a><a href="#cost">지출한 담뱃값</a><a href="#ball">담뿌볼</a></div>
 </nav>
 <main>
 <section id="lung" class="band">
@@ -278,7 +278,7 @@ body.ilock{overflow:hidden}
 <section id="cost" class="band">
   <div class="wrap">
     <div class="ctitle">
-      <h2>담배값 환생</h2>
+      <h2>지금까지 지출한 담뱃값은?</h2>
       <p class="find" id="find">당신은 아이폰 2.6대를 태웠습니다.</p>
       <p class="find2" id="find2"></p>
     </div>
@@ -290,7 +290,7 @@ body.ilock{overflow:hidden}
         <p class="fine">처음 숫자는 예시값입니다. 내 숫자로 바꿔 보세요.</p>
       </form>
       <div class="burn">
-        <div class="tabs" id="tabs" aria-label="환생시킬 물건"></div>
+        <div class="tabs" id="tabs" aria-label="담뱃값으로 살 수 있었던 물건"></div>
         <div class="bstage">
           <canvas id="burnCv" width="192" height="108" role="img" aria-label="담배값으로 살 수 있었던 물건 더미"></canvas>
           <span class="blabel" id="blabel"></span>
@@ -663,7 +663,7 @@ function drawBurn(dt){
         for(let j=0;j<k;j++)if(bp.length<700&&Math.random()<.7)bp.push({k:'s',x:c.x+rnd(1,11)*k,y:c.y+e*k,vx:rnd(-3,3),vy:rnd(-20,-10),l:0,m:rnd(2.5,4.5),c:pick(['#8e8589','#6f676b','#b3a9ad'])})}}
     if(c.ash){bx.fillStyle='#5c5458';for(let x=2;x<10;x++){const h=1+(hash(c.x+x,c.y)*2.4|0);bx.fillRect(c.x+x*k,c.y+(12-h)*k,k,h*k)}bx.fillStyle='#8a8185';bx.fillRect(c.x+4*k,c.y+10*k,2*k,k)}
   }
-  if(B.st=='burning'&&all&&B.t>B.maxD+2.2){B.st='ash';const it=curItem();$('bdone').textContent=won(costCalc().w)+'어치 '+it.name+', 연기로 사라짐';$('bdone').classList.add('on');$('fire').textContent='다시 환생시키기'}
+  if(B.st=='burning'&&all&&B.t>B.maxD+2.2){B.st='ash';const it=curItem();$('bdone').textContent=won(costCalc().w)+'어치 '+it.name+', 연기로 사라짐';$('bdone').classList.add('on');$('fire').textContent='다시 쌓기'}
   drawParts(bx,bp,dt)}
 function renderCost(){const r=costCalc(),[ph,je,ch]=[IT[0],IT[1],IT[2]].map(i=>r.w/i.price);
   if(r.w<1){$('find').textContent='아직 태운 돈이 없습니다. 그대로 지켜요.';$('find2').textContent=''}
