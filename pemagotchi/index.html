@@ -119,8 +119,11 @@ h1{font-size:clamp(48px,8vw,72px)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ver{font:12px/1 Galmuri11,sans-serif;color:var(--soft);align-self:center;margin-left:-8px}
 .ncoin{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px;border:3px solid var(--edge);background:var(--btn);color:var(--ink);font:700 18px/1 Galmuri11,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
+.nbgm{display:inline-flex;align-items:center;min-height:40px;padding:4px 10px;border:3px solid var(--edge);background:var(--btn);color:var(--ink);font:700 15px/1 Galmuri11,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--edge);margin-left:4px}
+.nbgm[aria-pressed=false]{opacity:.6;box-shadow:none}
+.nbgm:focus-visible{outline:3px dashed var(--ember);outline-offset:3px}
 .ncoin:focus-visible{outline:3px dashed var(--ember);outline-offset:3px}
-@media(max-width:640px){.ncoin{order:1;margin-left:auto}.nav{order:2;margin-left:0;flex-basis:100%}}
+@media(max-width:640px){.nbgm{order:1;margin-left:auto}.ncoin{order:1}.nav{order:2;margin-left:0;flex-basis:100%}}
 .att{word-break:keep-all;max-width:min(22em,calc(100vw - 32px));padding:22px;border:3px solid var(--edge);background:var(--card);color:var(--ink);box-shadow:6px 6px 0 var(--edge);text-align:center}
 .att::backdrop{background:rgba(20,8,14,.55)}
 .att p{margin:0 0 10px}
@@ -239,6 +242,7 @@ body.ilock{overflow:hidden}
   <a class="logo" href="#lung"><canvas id="navCv" width="50" height="40" aria-hidden="true"></canvas>폐마고치</a>
   <span class="ver" title="버전">v1.13.1</span>
   <div class="nav"><a href="#lung">내 폐 키우기</a><a href="#cost">지출한 담뱃값</a><a href="#ball">담뿌볼</a></div>
+  <button class="nbgm" id="bgmBtn" type="button" aria-label="배경음악" aria-pressed="true"><span aria-hidden="true">♪ </span>켬</button>
   <button class="ncoin" id="coinBtn" type="button"><i class="ci" aria-hidden="true"></i><span class="sr">코인</span><b id="coin">0</b></button>
 </nav>
 <dialog class="att" id="attDlg" aria-labelledby="attT">
@@ -417,7 +421,7 @@ const fc=n=>n<10?String(Math.floor(n*10)/10):Math.floor(n).toLocaleString('ko-KR
 
 /* ---------- state ---------- */
 let S;
-function fresh(){const n=Date.now();return{name:'주성이',born:n,t:n,tar:0,mood:90,lastSmoke:0,log:[],away:null,brand:'ionia',smashed:0,cost:{d:10,y:5,m:0,p:4500},sound:true,item:'phone',mg:0.1,shell:'mint',pers:'basic',coin:0,att:{day:'',streak:0}}}
+function fresh(){const n=Date.now();return{name:'주성이',born:n,t:n,tar:0,mood:90,lastSmoke:0,log:[],away:null,brand:'ionia',smashed:0,cost:{d:10,y:5,m:0,p:4500},sound:true,bgm:true,item:'phone',mg:0.1,shell:'mint',pers:'basic',coin:0,att:{day:'',streak:0}}}
 function valid(d){return !!d&&typeof d.tar==='number'&&Array.isArray(d.log)&&!!d.cost}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));return valid(d)?d:null}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -585,13 +589,43 @@ const T=k=>{const v=(TALK[S.pers]||TALK.basic)[k];return v===undefined?TALK.basi
 
 /* ---------- sound ---------- */
 let AC=null;
-function audio(){if(!S.sound)return;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){AC=null}}
+function audio(){if(!S.sound&&!S.bgm)return;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume().then(bgmSync,()=>{});else bgmSync()}catch(e){AC=null}}
 /* 폰에서는 터치의 pointerdown이 '사용자 동작'으로 안 쳐져서 소리가 잠긴 채로 남음 → 손을 뗄 때/클릭/키 입력마다 다시 깨움 */
-['pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(S&&S.sound&&(!AC||AC.state!=='running'))audio()},{capture:true,passive:true}));
+['pointerup','touchend','click','keydown'].forEach(ev=>addEventListener(ev,()=>{if(S&&(S.sound||S.bgm)&&(!AC||AC.state!=='running'))audio()},{capture:true,passive:true}));
 function tone(f0,f1,d,type,g){if(!AC||!S.sound)return;const t=AC.currentTime,o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(AC.destination);o.start(t);o.stop(t+d+.02)}
 function noise(d,f,g){if(!AC||!S.sound)return;const n=AC.sampleRate*d|0,bf=AC.createBuffer(1,n,AC.sampleRate),ch=bf.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*(1-i/n)**2;const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),v=AC.createGain();s.buffer=bf;fl.type='bandpass';fl.frequency.value=f;fl.Q.value=.8;v.gain.value=g;s.connect(fl).connect(v).connect(AC.destination);s.start()}
 const SFX={squish:()=>tone(320,110,.14,'sine',.12),tap:()=>tone(220,90,.07,'square',.05),bonk:()=>tone(140,60,.1,'triangle',.15),smash:()=>{noise(.28,1400,.35);tone(110,40,.18,'sine',.25)},cough:()=>{noise(.12,700,.3);setTimeout(()=>noise(.14,600,.25),170)},pet:()=>tone(660,990,.1,'sine',.06),breath:()=>noise(.9,500,.08),fire:()=>noise(1.4,900,.12),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.14,'square',.05),i*110))};
 function sfx(k){try{SFX[k]()}catch(e){}}
+/* ---------- 배경음악: 직접 만든 8비트 루프 (펄스파 멜로디 + 삼각파 베이스 + 노이즈 하이햇), 8분음표 단위 8마디 ----------
+   '-' = 앞 음 늘이기, '.' = 쉼표, '|' = 마디 구분(무시). 멘헤라 모드는 같은 모양의 단조 버전 */
+const SONGS={
+ basic:{bpm:132,duty:.125,
+  lead:'C5 E5 G5 E5 C6 . G5 . | A5 G5 E5 G5 D5 - . . | F5 A5 C6 A5 G5 E5 C5 E5 | D5 E5 F5 D5 G5 - - . | C5 E5 G5 E5 C6 . G5 . | A5 B5 C6 A5 G5 E5 . E5 | F5 E5 D5 F5 E5 C5 D5 B4 | C5 - G4 - C5 . . .',
+  bass:'C3 . G3 . C3 . G3 . | A2 . E3 . A2 . E3 . | F2 . C3 . F2 . C3 . | G2 . D3 . G2 . D3 . | C3 . G3 . C3 . G3 . | A2 . E3 . F2 . C3 . | D3 . A2 . G2 . D3 . | C3 . G2 . C3 . . .'},
+ menhera:{bpm:104,duty:.25,
+  lead:'A4 C5 E5 C5 A5 . E5 . | F5 E5 C5 E5 B4 - . . | D5 F5 A5 F5 E5 C5 A4 C5 | B4 C5 D5 B4 E5 - - . | A4 C5 E5 C5 A5 . E5 . | F5 G5 A5 F5 E5 C5 . C5 | D5 C5 B4 D5 C5 A4 B4 G#4 | A4 - E4 - A4 . . .',
+  bass:'A2 . E3 . A2 . E3 . | F2 . C3 . F2 . C3 . | D3 . A2 . D3 . A2 . | E2 . B2 . E2 . B2 . | A2 . E3 . A2 . E3 . | F2 . C3 . F2 . C3 . | D3 . A2 . E2 . B2 . | A2 . E2 . A2 . . .'}};
+const NOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const n2f=t=>{const m=/^([A-G])(#?)(\d)$/.exec(t);return m?440*2**((NOTE[m[1]]+(m[2]?1:0)+12*(+m[3]+1)-69)/12):0};
+const toks=str=>str.split(/\s+/).filter(x=>x&&x!=='|');
+const BGM={on:false,song:null,step:0,next:0,timer:null,g:null,wave:{},hat:null,introDone:false};
+function pulse(d){if(BGM.wave[d])return BGM.wave[d];const N=32,re=new Float32Array(N),im=new Float32Array(N);for(let n=1;n<N;n++)re[n]=2/(n*Math.PI)*Math.sin(n*Math.PI*d);return BGM.wave[d]=AC.createPeriodicWave(re,im)}
+function bgmNote(f,t,d,type,vol,duty){const o=AC.createOscillator(),v=AC.createGain();if(type==='pulse')o.setPeriodicWave(pulse(duty));else o.type=type;o.frequency.value=f;
+  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(vol,t+.006);v.gain.setTargetAtTime(vol*.55,t+.02,.08);v.gain.setTargetAtTime(0,t+d*.88,.02);o.connect(v).connect(BGM.g);o.start(t);o.stop(t+d+.12)}
+function bgmHat(t,vol){if(!BGM.hat){const n=AC.sampleRate*.04|0,b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n)**3;BGM.hat=b}
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),v=AC.createGain();s.buffer=BGM.hat;f.type='highpass';f.frequency.value=6000;v.gain.value=vol;s.connect(f).connect(v).connect(BGM.g);s.start(t)}
+function bgmTick(){const sg=SONGS[S.pers]||SONGS.basic;if(sg!==BGM.song){BGM.song=sg;BGM.L=toks(sg.lead);BGM.B=toks(sg.bass);BGM.step=0;BGM.next=Math.max(BGM.next,AC.currentTime+.05)}
+  const st=60/sg.bpm/2,len=BGM.L.length;
+  while(BGM.next<AC.currentTime+.2){const i=BGM.step,t=BGM.next;
+    for(const[arr,type,vol]of[[BGM.L,'pulse',.5],[BGM.B,'triangle',.75]]){const k=arr[i%arr.length];if(k!=='-'&&k!=='.'){let h=1;while(arr[(i+h)%arr.length]==='-'&&h<8)h++;bgmNote(n2f(k),t,st*h,type,vol,sg.duty)}}
+    if(i%2===0)bgmHat(t,i%4===0?.12:.06);
+    BGM.next+=st;BGM.step=(i+1)%len}}
+function bgmStart(){if(BGM.on||!AC||AC.state!=='running')return;BGM.on=true;BGM.g=AC.createGain();BGM.g.gain.setValueAtTime(0,AC.currentTime);BGM.g.gain.linearRampToValueAtTime(.07,AC.currentTime+.6);BGM.g.connect(AC.destination);
+  BGM.song=null;BGM.next=AC.currentTime+.1;bgmTick();BGM.timer=setInterval(bgmTick,40)}
+function bgmStop(){if(!BGM.on)return;BGM.on=false;clearInterval(BGM.timer);const g=BGM.g;try{g.gain.setTargetAtTime(0,AC.currentTime,.08)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},500)}
+function bgmSync(){const b=document.getElementById('bgmBtn');if(b){b.setAttribute('aria-pressed',S.bgm?'true':'false');b.lastChild.textContent=S.bgm?'켬':'끔'}
+  if(S.bgm&&BGM.introDone&&!document.hidden&&AC&&AC.state==='running')bgmStart();else bgmStop()}
+document.addEventListener('visibilitychange',()=>{if(S)bgmSync()});
 
 /* ---------- lung panel ---------- */
 const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
@@ -672,7 +706,7 @@ function breathe(){audio();press(1);if(S.away||A.breath>0)return;
   const left=BRMAX-S.brN;say((amt>0?'흐읍... 후우 (깨끗함 +'+(Math.round(amt*10)/10)+')':'흐읍... 후우')+(left?' 오늘 '+left+'번 남음':' 오늘은 끝!'),2600);sfx('breath');setTimeout(()=>sparks(8),1300);save();renderPanel()}
 function preview(){const wk=S.log.filter(e=>Date.now()-e.t<7*864e5).reduce((a,e)=>a+e.n,0)/7;A.preview=4.5;
   if(wk>0){A.pvTar=Math.min(97,70+wk*6);A.pvMood=15;say('하루 '+(Math.round(wk*10)/10)+'개비씩 10년이면 나는 이래...',4500)}else{A.pvTar=S.tar*.3;A.pvMood=95;say('안 피우면 10년 뒤엔 이만큼 깨끗해져!',4500)}}
-function adopt(){const keep={cost:S.cost,sound:S.sound,brand:S.brand,item:S.item,shell:S.shell,pers:S.pers,coin:S.coin,att:S.att};S=Object.assign(fresh(),keep);A.walk=null;A.preview=0;dp=[];$('nm').value=S.name;save();renderPanel();say(T('adopt'),3500)}
+function adopt(){const keep={cost:S.cost,sound:S.sound,bgm:S.bgm,brand:S.brand,item:S.item,shell:S.shell,pers:S.pers,coin:S.coin,att:S.att};S=Object.assign(fresh(),keep);A.walk=null;A.preview=0;dp=[];$('nm').value=S.name;save();renderPanel();say(T('adopt'),3500)}
 function armed(btn,label,fn){let until=0;btn.addEventListener('click',()=>{if(Date.now()<until){until=0;btn.textContent=label;fn()}else{until=Date.now()+3000;btn.textContent='한 번 더 누르면 초기화';setTimeout(()=>{if(Date.now()>=until)btn.textContent=label},3100)}})}
 
 /* ---------- cost ---------- */
@@ -886,12 +920,13 @@ function start(data){
   $('nm').value=S.name;
   $('nm').addEventListener('input',e=>{S.name=e.target.value.trim().slice(0,8)||'주성이';save();renderPanel()});
   $('nm').addEventListener('change',()=>say(T('name')(nm())));
-  if(typeof S.mg!=='number')S.mg=0.1;if(!TALK[S.pers])S.pers='basic';if(typeof S.coin!=='number')S.coin=0;if(!S.att)S.att={day:'',streak:0};
+  if(typeof S.mg!=='number')S.mg=0.1;if(!TALK[S.pers])S.pers='basic';if(typeof S.coin!=='number')S.coin=0;if(typeof S.bgm!=='boolean')S.bgm=true;if(!S.att)S.att={day:'',streak:0};
   $('pers').innerHTML=PERS.map(p=>`<label class="chip"><input type="radio" name="pers" value="${p.id}"${p.id===S.pers?' checked':''}>${p.name}</label>`).join('');
   const theme=()=>{document.documentElement.dataset.pers=S.pers;paintArena()};theme();
   const pd=()=>$('pdesc').textContent=(PERS.find(p=>p.id===S.pers)||PERS[0]).desc;pd();
   $('pers').addEventListener('change',e=>{S.pers=e.target.value;pd();theme();save();renderPanel();if(!S.away){sfx('pet');say(S.pers==='menhera'?'이제부터 나만 봐야 돼...♡':'다시 평소의 나로 돌아왔어',3000)}});
-  $('attGet').onclick=()=>{audio();attend()};$('attX').onclick=()=>$('attDlg').close?$('attDlg').close():$('attDlg').removeAttribute('open');$('coinBtn').onclick=()=>{audio();attOpen()};renderCoin();
+  $('attGet').onclick=()=>{audio();attend()};$('attX').onclick=()=>$('attDlg').close?$('attDlg').close():$('attDlg').removeAttribute('open');$('coinBtn').onclick=()=>{audio();attOpen()};$('bgmBtn').onclick=()=>{S.bgm=!S.bgm;save();audio();bgmSync()};
+  const bgmGo=()=>{BGM.introDone=true;audio();bgmSync()};document.getElementById('intro')?window.addEventListener('introdone',bgmGo,{once:true}):bgmGo();bgmSync();renderCoin();
   const attAuto=()=>{if((S.att||{}).day!==dayKey(Date.now()))setTimeout(attOpen,500)};document.getElementById('intro')?window.addEventListener('introdone',attAuto,{once:true}):attAuto();mgChips();brandChips('br2','b2');setCnt(1);shellChips();
   $('qBtn').onclick=()=>{S.quit=Object.assign(S.quit||{},{start:Date.now(),paid:1});save();renderLive();if(!S.away){hearts(4);sfx('pet');say(T('quit'),3500)}};
   $('shells').addEventListener('change',e=>{if(e.target.name!=='shell')return;S.shell=e.target.value;SH=null;save();sfx('pet')});
