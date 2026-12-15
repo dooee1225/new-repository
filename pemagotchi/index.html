@@ -653,7 +653,7 @@ function attOpen(){const d=$('attDlg'),a=S.att||{},done=a.day===dayKey(Date.now(
   if(!d.open){if(d.showModal)d.showModal();else d.setAttribute('open','')}(done?$('attX'):$('attGet')).focus()}
 function attend(){const a=S.att||(S.att={day:'',streak:0}),k=dayKey(Date.now());if(a.day===k)return;
   a.streak=a.day===dayKey(Date.now()-864e5)?(a.streak|0)+1:1;a.day=k;const n=10+(a.streak%7===0?30:0);addCoin(n,T('att')+(a.streak%7===0?' 7일 연속 보너스!':''));sfx('win');
-  $('attAmt').textContent='+'+n;$('attMsg').textContent='코인 '+n+'개를 받았어요! 내일 또 와요';$('attGet').hidden=true;$('attX').focus()}
+  $('attAmt').textContent='+'+n;$('attMsg').textContent='코인 '+n+'개를 받았어요! 내일 또 봐요!';$('attGet').hidden=true;$('attX').focus()}
 function payQuit(){const q=S.quit;if(!q||!q.start)return;const d=Math.floor((today0()-new Date(q.start).setHours(0,0,0,0))/864e5)+1;if(!q.paid)q.paid=1;if(d<=q.paid)return;
   let n=0;for(let i=q.paid+1;i<=d;i++)n+=20+(i%7===0?50:0);q.paid=d;addCoin(n,'금연 D+'+d+' 달성!')}
 function renderLive(){renderQuit();payQuit();
